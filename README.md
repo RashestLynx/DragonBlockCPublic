@@ -1,6 +1,26 @@
 # Dragon Block C guides and controller setup
 
-Guides for the Minecraft mod **Dragon Block C**, my controller layout, and a small open controller mod you can use with any mod.
+**Dragon Block C** turns Minecraft into Dragon Ball: pick a race, train, fly, transform and fire super attacks. This page shows you how to set it up and how to play it, also with a controller.
+
+## How to set up the mod
+
+The mod itself is not on this page. You get it free from its makers, JinRyuu and JinGames. It runs on **Minecraft Java 1.7.10**, not on Bedrock.
+
+1. **Run Minecraft 1.7.10 once.** In the Minecraft Launcher open **Installations > New installation**, pick version 1.7.10, press Play, then close the game.
+2. **Install Forge for 1.7.10** from [files.minecraftforge.net](https://files.minecraftforge.net/net/minecraftforge/forge/index_1.7.10.html). It needs **Java 8**.
+3. **Download these three files** from JinGames ([dl.jingames.net](https://dl.jingames.net)). You need all three:
+   - JRMCore 1.3.51
+   - Dragon Block C 1.4.85
+   - JBRA Client 1.6.52
+4. **Put them in your mods folder.** Press **Windows + R**, type `%appdata%\.minecraft` and press Enter. Put the three files in the folder `mods`. Make that folder if it isn't there.
+5. **Play.** In the launcher choose the **Forge 1.7.10** profile and press Play.
+6. **Make your character.** In a world, press **V**.
+
+**The game crashes at the start?** Most of the time one of the three files is missing, the versions don't match, or Java is too new. More help: [Setting up the mod](guides/SETUP.md).
+
+**Playing with a controller?** My controller mod below is for Minecraft 26.4.1, so it does not work in 1.7.10. The [controller guide](guides/CONTROLLER.md) shows my layout.
+
+## How to play
 
 **People keep asking how to fly.** Short answer: hold **C** to raise your power, then press **F** in the original mod (in my version **R**, or jump twice). More: **[How to fly](guides/FLYING.md)**.
 
