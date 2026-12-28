@@ -46,7 +46,7 @@ Pictures: [Xbox 1](pictures/xbox-1-buttons.png), [2](pictures/xbox-2-power.png),
 
 ## Menus
 
-The left stick moves the pointer, the D-pad jumps from button to button. **A** selects, **B** goes back, **X** is a right click, **Y** moves a stack, the right stick scrolls. Pressing the left stick opens an on-screen keyboard. (PlayStation ✕ ○ □ △; Switch uses the same places.)
+The left stick moves the pointer, the D-pad jumps from button to button. **A** selects, **B** goes back, **X** is a right click, **Y** moves a stack, the right stick scrolls. Pressing the left stick opens an on-screen keyboard. (PlayStation: ✕ selects, ○ goes back, □ △. Switch: **A** selects, **B** goes back, as in other Switch games.)
 
 ## My settings
 

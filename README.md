@@ -59,6 +59,74 @@ Put Fabric API and Fighter Pad in your `mods` folder, connect the controller and
 
 ![Controller](guides/pictures/xbox-3-attacks.png)
 
+## Controller buttons
+
+This is the layout of my own version, for Xbox, PlayStation and Switch. **Hold a trigger and the four face buttons change**, as in the Xenoverse games. To use it with your own mods, take Fighter Pad (above) and [my binds file](controller-mod/examples/dragon-block.properties).
+
+### Java
+
+| Button | Xbox | PlayStation | Switch |
+|---|---|---|---|
+| Jump. **Twice: fly** | A | ✕ | B |
+| Punch, dig (hold) | X | □ | Y |
+| Ki blast | B | ○ | A |
+| Use, place, talk | Y | △ | X |
+| Sprint, fast flight | LB | L1 | L |
+| Guard. With the left stick: dodge | RB | R1 | R |
+| Sneak. Flying: down | left stick, press | L3 | left stick, press |
+| Lock on | right stick, press | R3 | right stick, press |
+| Choose the item | D-pad left, right | same | same |
+| Inventory | D-pad up | same | same |
+| Drop | D-pad down | same | same |
+| Dragon Block C menu | View | Create | − |
+| Pause | Menu | Options | + |
+
+| Hold LT / L2 / ZL and press | Xbox | PlayStation | Switch |
+|---|---|---|---|
+| Transform (hold) | Y | △ | X |
+| Kaioken (hold) | X | □ | Y |
+| Back to normal | A | ✕ | B |
+| Instant Transmission | B | ○ | A |
+| Raise your Ki (hold) | RB | R1 | R |
+| Lower your Ki | LB | L1 | L |
+| Next form path | D-pad up | same | same |
+| Fuse | D-pad left | same | same |
+| Ki blade, Ki scythe | D-pad right | same | same |
+| Absorb (Majin) | D-pad down | same | same |
+
+**Hold RT / R2 / ZR:** the face buttons are four **Super Attacks**. Hold one to charge, let go to fire. **Hold both triggers:** four **Ultimate Attacks**. D-pad left and right show the next ones.
+
+**In menus:** the left stick moves the pointer, the D-pad jumps from button to button. **A** selects, **B** goes back, **X** is a right click, **Y** moves a stack, the right stick scrolls, and pressing the left stick opens a keyboard. PlayStation: ✕ selects, ○ goes back. Switch: **A** selects, **B** goes back, as in other Switch games.
+
+Pictures: [Xbox](guides/pictures/xbox-1-buttons.png), [PlayStation](guides/pictures/ps-1-buttons.png), [Switch](guides/pictures/switch-1-buttons.png). More in the [controller guide](guides/CONTROLLER.md).
+
+### Bedrock
+
+| | Xbox | PlayStation | Switch |
+|---|---|---|---|
+| Use the item in your hand: hold, let go | LT | L2 | ZL |
+| Punch | RT | R2 | ZR |
+| Item left, right | LB, RB | L1, R1 | L, R |
+| Jump. Twice: fly. Hold: rise | A | ✕ | A |
+| Sneak: sink, guard, power down | B | ○ | B |
+| Sprint, fly faster | left stick, press | L3 | left stick, press |
+
+Tip: in the Dragon Block Menu pick **Attack bar**, then **Fill my bar**. Every attack becomes an item, and LB and RB switch between them.
+
+### The original mod (1.7.10)
+
+It has no controller support of its own. Use Steam Input or another program that turns buttons into keys, with these standard keys:
+
+| Key | What it does | Key | What it does |
+|---|---|---|---|
+| V | Data sheet | F | Fly |
+| C (hold) | Raise your release | R | Turbo |
+| G | Transform | H | Transform back |
+| X | Action menu | Z | Lock on |
+| Ctrl | 2nd function | Alt | 3rd function |
+| L | Story | K | Info |
+| F4 | Scouter | | |
+
 ## Good to know
 
 - **Dragon Block C is made by JinRyuu and JinGames.** This page is made by a fan and is not official. Get the mod at **[jingames.net](https://jingames.net)**.
