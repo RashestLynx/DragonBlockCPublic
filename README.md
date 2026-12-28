@@ -109,6 +109,21 @@ Pictures: [Xbox](guides/pictures/xbox-1-buttons.png), [PlayStation](guides/pictu
 
 ### Bedrock
 
+**From version 0.10.1 you fight with empty hands, nothing to hold:**
+
+| Do this | What happens |
+|---|---|
+| Punch into the air | Ki Blast |
+| Hold sneak, punch, let go of sneak | Charge your attack, then fire |
+| Hold sneak, change the slot | Next or last attack |
+| Sneak and jump together: tap, hold | Transform, raise your power |
+| The same, looking at the ground: tap, hold | Power down, Kaioken |
+| Sneak twice, then punch | Instant Transmission to whoever you look at |
+| Look straight up, sneak, punch | Dragon Block Menu |
+| Jump twice | Fly |
+
+Bedrock does not tell an add-on about any other buttons, so this is as near to the Java buttons as it gets. The old way with the items is still there: Dragon Block Menu, **Fight with empty hands**, off.
+
 | | Xbox | PlayStation | Switch |
 |---|---|---|---|
 | Use the item in your hand: hold, let go | LT | L2 | ZL |
