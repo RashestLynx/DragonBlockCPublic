@@ -74,6 +74,15 @@ def third(up=1.0,front=True):
         sweep((.2,-7,-1),-.42,.05,6,11.4*up,(-.65,.05)),sweep((-1.8,-6.4,.5),-.72,-.3,6,11*up,(-.5,.05)),sweep((1.8,-6.2,.5),-.76,.34,6,10.4*up,(-.5,-.05)),sweep((0,-6,2.2),-1.15,0,6,10.5,(-.5,0))]
     for s,a in((-1,1.0),(1,.94)): l+=[sweep((s*3.4,-4.8,-1.4),-.45,s*1.2,5,10.4*a,(-.35,-s*.2)),sweep((s*3.5,-2.6,-.4),-.75,s*1.75,5,10*a,(-.3,s*.05)),sweep((s*3.3,-.6,1),-1.1,s*2.2,5,10*a,(-.25,s*.2)),sweep((s*2.9,-5,1.4),-1.0,s*.85,5,10.6*a,(-.4,0))]
     return l+shingles([(-4.8,3.4,2.6,3,10.5,-1.8),(-2,4.4,3.6,3,11.5,-2.25),(1.5,5.2,3.8,4,12,-2.5),(5.5,5.6,3.6,3,12,-2.7),(9.5,5.6,2,2,11,-2.85)])
+def third_vegeta():
+    """Vegeta's third stage as in Daima: no fringe, a pointed hairline, everything standing up in one tall flame of big smooth points that leans back, and only short points behind that end at the neck"""
+    l=[{'at':[0,0,0],'rot':[0,0,0],'boxes':[(-4,-8,-4,8,1,8,.12,.3),(-4,-7,1,8,7,3,.12,.3),(-4,-7,-1,8,3,2,.12,.3),(-2,-7,-4,4,1,1,.14,.3),(-1,-6,-4,2,1,1,.16,.3)],'kids':[]}]
+    big=lambda at,rx,rz,w,length,bend=(0,0):sweep(at,rx,rz,w,length,bend,6,.8,.7,1.15)
+    l+=[big((-.4,-7.2,-2.8),.06,-.05,5,15,(-.5,.05)),big((-2.2,-7,-2.6),.02,-.26,5,12.5,(-.45,.22)),big((2.1,-7,-2.6),.02,.22,5,13.5,(-.45,-.18)),
+        big((.6,-7,-.4),-.14,.04,6,19,(-.4,-.02)),big((-1.8,-6.8,.2),-.2,-.2,6,17,(-.4,.14)),big((2,-6.6,.8),-.3,.24,6,16.5,(-.35,-.14)),big((-.2,-6,2),-.52,-.03,6,17,(-.3,0))]
+    for s,a in((-1,1.0),(1,.94)): l+=[big((s*3,-6,-1.8),-.06,s*.6,5,13*a,(-.35,-s*.42)),big((s*3.2,-4.6,-.4),-.3,s*.92,5,11.5*a,(-.3,-s*.4)),big((s*2.8,-5,1.8),-.68,s*.5,5,14*a,(-.25,-s*.2)),
+        big((s*2.6,-3,2.4),-1.02,s*.62,5,11.5*a,(-.15,-s*.1)),big((s*2.2,-1.6,2.8),-1.55,s*.4,4,7.5*a,(-.1,0))]
+    return l+[big((.2,-4,3),-.98,.04,6,14,(-.2,0)),big((0,-1.8,3),-1.5,0,5,9,(-.15,0)),big((-1,-.6,2.8),-2.05,-.08,4,5,(-.1,0)),big((1.1,-.6,2.8),-2.0,.1,4,4.6,(-.1,0))]
 def flame():
     """hair that stands straight up"""
     return [spike(rx,rz,at,S5) for rx,rz,at in((.12,.05,(.6,-6.4,-2.4)),(.1,-.22,(-1.6,-6.2,-2.2)),(.1,.3,(2.4,-6,-2)),(-.1,.1,(1,-6.4,0)),(-.1,-.15,(-1,-6.4,0)),(-.1,.45,(2.8,-5.8,0)),(-.1,-.45,(-2.8,-5.8,0)),(-.4,0,(0,-6,1.8)),(-.4,.4,(2,-5.6,1.8)),(-.4,-.4,(-2,-5.6,1.8)),(-.9,.2,(1.4,-4,2)),(-.9,-.2,(-1.4,-4,2)))]
@@ -307,7 +316,7 @@ who('GokuMini','Goku (Mini)',DM,[G(BLACK)],scale=.66,calm=True)
 who('GokuMiniSSJ','Goku (Mini, Super Saiyan)',DM,[hairdo('Goku_enemy2',GOLD)],scale=.66,**SSJ)
 who('GokuSS4D','Goku (Super Saiyan 4, Daima)',bare(0xE8782A,0x2A2A34,0x2A54A8,0x2A54A8,fur=0xC03A5A),[original_fourth(0xA82C50,0xD04C70),tail(0xC03A5A,4,2)],eye=0xE8C030,mark=eyeline(0xC03A5A),scale=1.05)
 who('VegetaMini','Vegeta (Mini)',plate(0x3A5A9A,0xF2F2EE,0xE8B936,0xF2F2EE,0xF2F2EE,pads=False,flaps=False),[V(BLACK)],scale=.64)
-who('VegetaSSJ3','Vegeta (Super Saiyan 3)',plate(0x3A5A9A,0xF2F2EE,0xE8B936,0xF2F2EE,0xF2F2EE,pads=False,flaps=False),[hairdo(third(1.1,False),GOLD,GOLD_TIP)],eye=0x2FA8A0,brow=0xE8B884)
+who('VegetaSSJ3','Vegeta (Super Saiyan 3)',plate(0x3A5A9A,0xF2F2EE,0xE8B936,0xF2F2EE,0xF2F2EE,pads=False,flaps=False),[hairdo(third_vegeta(),GOLD,GOLD_TIP,capped=False)],eye=0x2FA8A0,brow=0xE8B884)
 who('Glorio','Glorio',coat(0x3A3A5A,0xE8E0C8,0x2A2A34,0x8A5A2C),[hairdo(M.short_hair(),0x5A3A6A),ears(0xE8B8A0,3)],skin=0xE8B8A0,scale=.98)
 who('Panzy','Panzy',coat(0xE8A030,0xF2F2EE,0x6A4A9A,0x8A5A2C),[bob(0xE070A0,5),ears(0xF0C0B0,3),buns(0xE070A0,3.6,-6,2)],skin=0xF0C0B0,scale=.62,calm=True)
 MJ=lambda c:lambda f,p:f.part(p[0],(0,-7.5,.5),(-.5,0,0),[f.box(-1.5,-3,-1.5,3,4,3,c),f.box(-1,-6,-1,2,3,2,c),f.box(-.5,-8,-.5,1,2,1,c)])
