@@ -6,30 +6,42 @@
 
 The mod itself is not on this page. You get it free from its makers, JinRyuu and JinGames. It runs on **Minecraft Java 1.7.10**, not on Bedrock.
 
-### What you need
+### Download these files
 
-| | Version | Where |
+| File | Version | Download |
 |---|---|---|
-| Minecraft Java | 1.7.10 | Minecraft Launcher |
-| Forge | 10.13.4.1558 or newer for 1.7.10 | [files.minecraftforge.net](https://files.minecraftforge.net/net/minecraftforge/forge/index_1.7.10.html) |
-| JRMCore | 1.3.51 | [JinGames downloads](https://main.jingames.net/minecraft-mods/dragon-block-c/downloads-and-installation/) |
-| JBRA Client | 1.6.52 | the same page |
-| Dragon Block C | 1.4.85 | the same page |
+| Forge installer | 10.13.4.1558 for 1.7.10 | [Download Forge](https://maven.minecraftforge.net/net/minecraftforge/forge/1.7.10-10.13.4.1558-1.7.10/forge-1.7.10-10.13.4.1558-1.7.10-installer.jar) |
+| JRMCore | 1.3.51 | [Download JRMCore](https://downloads.jingames.net/?iv=1.133&w=mc&n=jrmc&e=j&u=n&mv=1.3.51) |
+| JBRA Client | 1.6.52 | [Download JBRA Client](https://downloads.jingames.net/?iv=1.132&w=mc&n=jbra&e=j&u=n&mv=1.6.52) |
+| Dragon Block C | 1.4.85 | [Download Dragon Block C](https://downloads.jingames.net/?iv=1.133&w=mc&n=dbc&e=j&u=n&mv=1.4.85) |
 
-You need **all three** JinGames files.
+You need **all four**, and Minecraft Java **1.7.10** from the Minecraft Launcher. The JinGames links open JinGames' own page for that file, because the mod may only be downloaded from them. All versions: [JinGames downloads](https://main.jingames.net/minecraft-mods/dragon-block-c/downloads-and-installation/).
 
 ### Steps
 
 1. **Run Minecraft 1.7.10 once.** In the Minecraft Launcher open **Installations > New installation**, pick version 1.7.10, press Play, then close the game and the launcher.
 2. **Install Forge.** Open the Forge installer, choose *Install client* and press OK.
-3. **Download the three JinGames files.** Take the links with the mod names, not the ones called *INSTALLER*. Don't open or unpack the files.
+3. **Get the three JinGames files** from the table. Don't open or unpack them.
 4. **Put them in your mods folder.** Press **Windows + R**, type `%appdata%\.minecraft` and press Enter. Put the three files in the folder `mods`. Make that folder if it isn't there.
 5. **Play.** In the launcher choose the **Forge 1.7.10** profile and press Play.
 6. **Check it.** In a world, press **V**. If the character page opens, the mod works.
 
 **Something doesn't work?** See [Setting up the mod](guides/SETUP.md#it-doesnt-work).
 
-**Playing with a controller?** My controller mod below is for Minecraft 26.4.1, so it does not work in 1.7.10. The [controller guide](guides/CONTROLLER.md) shows my layout.
+## My controller mod: download
+
+Fighter Pad is mine, free and open. It is for new Minecraft and works with any mod there. It does **not** work with the original mod on 1.7.10.
+
+| File | Version | Download |
+|---|---|---|
+| Fabric installer (Windows) | 2.0.1 | [Download the Fabric installer](https://maven.fabricmc.net/net/fabricmc/fabric-installer/2.0.1/fabric-installer-2.0.1.exe) |
+| Fabric API | 0.170.1 for 26.4.1 | [Download Fabric API](https://cdn.modrinth.com/data/P7dR8mSH/versions/PBs6hru1/fabric-api-0.170.1%2B26.4.1.jar) |
+| Fighter Pad, my controller mod | 1.0.0 | [Download Fighter Pad](https://github.com/RashestLynx/DragonBlockCPublic/raw/main/controller-mod/fighter-pad-1.0.0.jar) |
+| My Dragon Block C buttons, as an example | | [Open the file](https://github.com/RashestLynx/DragonBlockCPublic/blob/main/controller-mod/examples/dragon-block.properties) |
+
+It needs Minecraft Java **26.4.1**. In the Fabric installer pick 26.4.1 and loader 0.20.1 or newer.
+
+Put Fabric API and Fighter Pad in your `mods` folder, connect the controller and start the game. All buttons: [controller guide](guides/CONTROLLER.md).
 
 ## How to play
 
@@ -50,6 +62,6 @@ You need **all three** JinGames files.
 ## Good to know
 
 - **Dragon Block C is made by JinRyuu and JinGames.** This page is made by a fan and is not official. Get the mod at **[jingames.net](https://jingames.net)**.
-- **There is no copy of the mod here**: no files, no code, no art. The guides describe my private version for new Minecraft, which I can't share. Most of it works the same way in the original. The tables say where the keys differ, and the attacks I added are marked.
+- **There is no copy of the mod here**: no files, no code, no art. The guides describe my private version for new Minecraft. It is not a download, because JinGames does not allow sharing changed copies. Most of it works the same way in the original. The tables say where the keys differ, and the attacks I added are marked.
 - Dragon Ball belongs to Akira Toriyama, Bird Studio, Shueisha and Toei Animation.
 - The controller mod is under the [MIT License](controller-mod/LICENSE).
