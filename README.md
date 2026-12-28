@@ -6,17 +6,28 @@
 
 The mod itself is not on this page. You get it free from its makers, JinRyuu and JinGames. It runs on **Minecraft Java 1.7.10**, not on Bedrock.
 
-1. **Run Minecraft 1.7.10 once.** In the Minecraft Launcher open **Installations > New installation**, pick version 1.7.10, press Play, then close the game.
-2. **Install Forge for 1.7.10** from [files.minecraftforge.net](https://files.minecraftforge.net/net/minecraftforge/forge/index_1.7.10.html). It needs **Java 8**.
-3. **Download these three files** from JinGames ([dl.jingames.net](https://dl.jingames.net)). You need all three:
-   - JRMCore 1.3.51
-   - Dragon Block C 1.4.85
-   - JBRA Client 1.6.52
+### What you need
+
+| | Version | Where |
+|---|---|---|
+| Minecraft Java | 1.7.10 | Minecraft Launcher |
+| Forge | 10.13.4.1558 or newer for 1.7.10 | [files.minecraftforge.net](https://files.minecraftforge.net/net/minecraftforge/forge/index_1.7.10.html) |
+| JRMCore | 1.3.51 | [JinGames downloads](https://main.jingames.net/minecraft-mods/dragon-block-c/downloads-and-installation/) |
+| JBRA Client | 1.6.52 | the same page |
+| Dragon Block C | 1.4.85 | the same page |
+
+You need **all three** JinGames files.
+
+### Steps
+
+1. **Run Minecraft 1.7.10 once.** In the Minecraft Launcher open **Installations > New installation**, pick version 1.7.10, press Play, then close the game and the launcher.
+2. **Install Forge.** Open the Forge installer, choose *Install client* and press OK.
+3. **Download the three JinGames files.** Take the links with the mod names, not the ones called *INSTALLER*. Don't open or unpack the files.
 4. **Put them in your mods folder.** Press **Windows + R**, type `%appdata%\.minecraft` and press Enter. Put the three files in the folder `mods`. Make that folder if it isn't there.
 5. **Play.** In the launcher choose the **Forge 1.7.10** profile and press Play.
-6. **Make your character.** In a world, press **V**.
+6. **Check it.** In a world, press **V**. If the character page opens, the mod works.
 
-**The game crashes at the start?** Most of the time one of the three files is missing, the versions don't match, or Java is too new. More help: [Setting up the mod](guides/SETUP.md).
+**Something doesn't work?** See [Setting up the mod](guides/SETUP.md#it-doesnt-work).
 
 **Playing with a controller?** My controller mod below is for Minecraft 26.4.1, so it does not work in 1.7.10. The [controller guide](guides/CONTROLLER.md) shows my layout.
 
