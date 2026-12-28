@@ -1,0 +1,1 @@
+{"schemaVersion": 1, "id": "fighterpad-test", "version": "1.0.0", "name": "Fighter Pad test", "environment": "*", "entrypoints": {"fabric-client-gametest": ["fighterpad.test.PadTest"]}, "depends": {"fighterpad": "*"}}

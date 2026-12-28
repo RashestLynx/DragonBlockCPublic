@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1, "id": "fighterpad", "version": "${version}", "name": "Fighter Pad",
+  "description": "Play Minecraft with an Xbox, PlayStation or Switch controller. Hold a trigger for a second set of buttons, as in fighting games. Works with the keys of other mods.",
+  "authors": ["RashestLynx"], "license": "MIT", "environment": "client",
+  "entrypoints": {"client": ["fighterpad.FighterPad"]}, "mixins": ["fighterpad.mixins.json"],
+  "depends": {"fabricloader": ">=0.20.1", "minecraft": "~26.4.1", "java": ">=25", "fabric-api": "*"}
+}

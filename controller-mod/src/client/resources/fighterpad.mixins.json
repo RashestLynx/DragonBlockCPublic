@@ -1,0 +1,1 @@
+{"required": true, "package": "fighterpad.mixin", "compatibilityLevel": "JAVA_25", "client": ["KeyMappingAccessor", "KeyboardInputMixin", "MouseHandlerAccessor", "MouseHandlerMixin"], "injectors": {"defaultRequire": 1}}
