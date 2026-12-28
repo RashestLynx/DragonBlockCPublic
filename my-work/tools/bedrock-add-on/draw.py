@@ -29,11 +29,12 @@ def draw(g,t,yaw,S=300):
         if xa>xb or ya>yb: continue
         gx,gy=np.meshgrid(np.arange(xa,xb+1)+.5-X[0],np.arange(ya,yb+1)+.5-Y[0]); f=(gx*e2[1]-gy*e2[0])/det; k=(gy*e1[0]-gx*e1[1])/det; m=(f>=0)&(f<1)&(k>=0)&(k<1); z=D[0]+f*(D[1]-D[0])+k*(D[3]-D[0]); tx=np.clip(((u+f*du)*T.shape[1]/tw).astype(int),0,T.shape[1]-1); ty=np.clip(((v+k*dv)*T.shape[0]/th).astype(int),0,T.shape[0]-1); px=T[ty,tx]; m&=(px[...,3]>100)&(z<Z[ya:yb+1,xa:xb+1]); img[ya:yb+1,xa:xb+1][m]=(px[...,:3][m]*sh).astype(np.uint8); Z[ya:yb+1,xa:xb+1][m]=z[m]
     return Image.fromarray(img)
-geo={}
-for p in glob.glob(H+'models/**/*.json',recursive=True):
-    for g in json.load(open(p))['minecraft:geometry']: geo[g['description']['identifier'][13:]]=g
-A=sys.argv[2:]; out=Image.new('RGB',(300*min(8,len(A)*2),300*math.ceil(len(A)/4)))
-for i,a in enumerate(A):
-    n,_,t=a.partition(':'); g=geo[n]; t=H+'textures/dbc/hair/%s.png'%t if n.startswith('hair_') else H+json.load(open(H+'entity/dbc/%s.json'%n))['minecraft:client_entity']['description']['textures']['default']+'.png'
-    for k,yw in enumerate((25,205)): out.paste(draw(g,Image.open(t),yw),((i%4*2+k)*300,i//4*300))
-out.save(sys.argv[1])
+if __name__=='__main__':
+    geo={}
+    for p in glob.glob(H+'models/**/*.json',recursive=True):
+        for g in json.load(open(p))['minecraft:geometry']: geo[g['description']['identifier'][13:]]=g
+    A=sys.argv[2:]; out=Image.new('RGB',(300*min(8,len(A)*2),300*math.ceil(len(A)/4)))
+    for i,a in enumerate(A):
+        n,_,t=a.partition(':'); g=geo[n]; t=H+'textures/dbc/hair/%s.png'%t if n.startswith('hair_') else H+json.load(open(H+'entity/dbc/%s.json'%n))['minecraft:client_entity']['description']['textures']['default']+'.png'
+        for k,yw in enumerate((25,205)): out.paste(draw(g,Image.open(t),yw),((i%4*2+k)*300,i//4*300))
+    out.save(sys.argv[1])

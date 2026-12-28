@@ -1,4 +1,4 @@
-# Usage: tools/gt.sh PART...  - parts of the real-game test: pad pad2 pad3 pad4 pad5 pad6 pad7 pad8 training planet3 planet2 fly build gods old places kai kaio look respawn2 masters masters2 attacks skills races forms forms2 items gear rides dragon wild fusion groups more super1 super2 super3 zero1 zero2 zero3 zero4 planet movies gt daima missing moro granolah friends clash clash2 clash3 clash4
+# Usage: tools/gt.sh PART...  - parts of the real-game test: pad pad2 pad3 pad4 pad5 pad6 pad7 pad8 training planet3 planet2 fly build gods old craters places kai kaio look respawn2 masters masters2 attacks skills races forms forms2 items gear rides dragon wild fusion groups more super1 super2 super3 zero1 zero2 zero3 zero4 planet movies gt daima missing moro granolah friends clash clash2 clash3 clash4
 # Each part is a game of its own with its own folder (build/run/gt-PART) and log (build/gt-PART.log).
 # Up to three run at the same time while at least 4.5 GB of memory is free before each start.
 # The user plays with a controller: no test window may open meanwhile

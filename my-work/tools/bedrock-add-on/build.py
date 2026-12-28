@@ -519,6 +519,7 @@ w(BP+'/scripts/data.js','export const PIECE_IDS='+json.dumps(ids_,separators=(',
 for f in('main.js','rules.js'): cp(HERE+'/src/'+f,BP+'/scripts/'+f)
 import hashlib
 old=json.load(open(OUT+'/files.json')) if os.path.exists(OUT+'/files.json') else {}
+import faces; faces.make(RP,w,lambda p:MEM[p],list(HC),len(STY))
 if not old and os.path.isdir(OUT): shutil.rmtree(OUT)
 new={os.path.relpath(p,OUT).replace(os.sep,'/'):v for p,v in MEM.items()}; now={k:hashlib.sha1(v).hexdigest() for k,v in new.items()}; changed=0
 for k in set(old)-set(now):

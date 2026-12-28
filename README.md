@@ -151,6 +151,7 @@ It has no controller support of its own. Use Steam Input or another program that
 
 ## Good to know
 
+- **Ki attacks damage the world.** The stronger you are, the bigger the hole. Chests, Dragon Balls and the story buildings stay safe. To switch it off: Bedrock, open the menu, then settings, "Ki attacks tear up the ground". Java, set `worldDamage` to `false` in the mod's file in the `config` folder.
 - **Dragon Block C is made by JinRyuu and JinGames.** This page is made by a fan and is not official. Get the mod at **[jingames.net](https://jingames.net)**.
 - **There is no copy of the mod here**: no files, no code, no art. The guides describe my private version for new Minecraft. It is not a download, because JinGames does not allow sharing changed copies. Most of it works the same way in the original. The tables say where the keys differ, and the attacks I added are marked.
 - Dragon Ball belongs to Akira Toriyama, Bird Studio, Shueisha and Toei Animation.
