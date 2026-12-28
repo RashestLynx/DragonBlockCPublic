@@ -1,0 +1,19 @@
+# Usage: tools/gt.sh PART...  - parts of the real-game test: pad pad2 pad3 pad4 pad5 pad6 pad7 pad8 training planet3 planet2 fly build gods old places kai kaio look respawn2 masters masters2 attacks skills races forms forms2 items gear rides dragon wild fusion groups more super1 super2 super3 zero1 zero2 zero3 zero4 planet movies gt daima missing moro granolah friends clash clash2 clash3 clash4
+# Each part is a game of its own with its own folder (build/run/gt-PART) and log (build/gt-PART.log).
+# Up to three run at the same time while at least 4.5 GB of memory is free before each start.
+# The user plays with a controller: no test window may open meanwhile
+playing() { tasklist.exe 2>/dev/null | grep -qi "Minecraft.Windows.exe\|javaw.exe"; }
+playing && { echo "Minecraft is open: the user is playing, no test games now"; exit 3; }
+# Test windows take the focus: they only open when the caller says the user is not at the PC or agreed (WINDOWS=yes)
+[ "$WINDOWS" = yes ] || { echo "Set WINDOWS=yes only when the user is not playing"; exit 3; }
+export JAVA_HOME="C:/Program Files/Eclipse Adoptium/jdk-25.0.4.101-hotspot"
+./gradlew compileGametestJava processGametestResources processResources --console=plain > build/gt-compile.log 2>&1 || { grep -A3 'error:' build/gt-compile.log | head -30; exit 1; }
+free_mb() { powershell -NoProfile -Command "[int]((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1024)" | tr -d '\r'; }
+one() { DBC_RUN=gt-$1 DBC_PART=$1 timeout 230 ./gradlew runClientGameTest --console=plain > build/gt-$1.log 2>&1
+	echo "== $1: $(grep -c 'ok:' build/gt-$1.log) checks ok, $(grep -E 'NEW PART PASSED|ALL PASSED|^BUILD' build/gt-$1.log | sed 's/.*TEST. //' | sort -u | tr '\n' ' ')"; grep -E 'AssertionError|error:|What went wrong' build/gt-$1.log | sort -u | cut -c1-420 | head -4; }
+# A pool: a new game starts when fewer than three run and enough memory is free. One always runs.
+while [ $# -gt 0 ]; do
+	playing && { echo "Minecraft was opened: the rest is not run: $*"; break; }
+	one $1 & shift; sleep 16
+	while [ $# -gt 0 ]; do n=$(jobs -rp | wc -l); [ $n -eq 0 ] && break; [ $n -lt 3 ] && [ "$(free_mb)" -gt 4500 ] && break; sleep 3; done
+done; wait

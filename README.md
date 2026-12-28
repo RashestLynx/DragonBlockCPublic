@@ -55,6 +55,13 @@ Put Fabric API and Fighter Pad in your `mods` folder, connect the controller and
 | [Controller setup](guides/CONTROLLER.md) | All binds for Xbox, PlayStation and Switch, Java and Bedrock |
 | [Setting up the mod](guides/SETUP.md) | The original from JinGames, and my own setup |
 | [Fighter Pad](controller-mod) | My controller mod for Minecraft 26.4.1 (Fabric), free and open |
+
+## My own work: map, city, planet, characters
+
+Everything I made for my own version and may share is in **[my-work](my-work)**: the 46,080 block map, West City with Capsule Corp, Beerus's planet, new characters and stories, and the code. West City and the planet can be put into any Java world with WorldEdit; the steps are on that page.
+
+![West City](my-work/west-city/pictures/city-1-from-above.png)
+
 <!--videos-->
 
 ![Controller](guides/pictures/xbox-3-attacks.png)

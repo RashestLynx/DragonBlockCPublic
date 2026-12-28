@@ -1,0 +1,11 @@
+{
+ "type": "dbcport:vegeta",
+ "generator": {
+  "type": "minecraft:noise",
+  "settings": "dbcport:vegeta",
+  "biome_source": {
+   "type": "minecraft:fixed",
+   "biome": "dbcport:vegeta"
+  }
+ }
+}

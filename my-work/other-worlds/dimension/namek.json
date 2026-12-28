@@ -1,0 +1,11 @@
+{
+ "type": "dbcport:namek",
+ "generator": {
+  "type": "minecraft:noise",
+  "settings": "dbcport:namek",
+  "biome_source": {
+   "type": "minecraft:fixed",
+   "biome": "dbcport:namek"
+  }
+ }
+}

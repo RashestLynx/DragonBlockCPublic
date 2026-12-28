@@ -1,0 +1,22 @@
+{
+ "type": "dbcport:time_chamber",
+ "generator": {
+  "type": "minecraft:flat",
+  "settings": {
+   "biome": "dbcport:time_chamber",
+   "features": false,
+   "lakes": false,
+   "structure_overrides": [],
+   "layers": [
+    {
+     "block": "minecraft:bedrock",
+     "height": 1
+    },
+    {
+     "block": "dbcport:time_chamber_floor",
+     "height": 31
+    }
+   ]
+  }
+ }
+}

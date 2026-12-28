@@ -1,0 +1,18 @@
+{
+ "type": "dbcport:null_realm",
+ "generator": {
+  "type": "minecraft:flat",
+  "settings": {
+   "biome": "dbcport:null_realm",
+   "features": false,
+   "lakes": false,
+   "structure_overrides": [],
+   "layers": [
+    {
+     "block": "minecraft:air",
+     "height": 1
+    }
+   ]
+  }
+ }
+}

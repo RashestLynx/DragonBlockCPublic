@@ -1,0 +1,285 @@
+package dbcport.test;
+
+import static dbcport.test.PlaythroughTest.*;
+
+import dbcport.DbcPort;
+import dbcport.Fighter;
+import dbcport.Formulas;
+import dbcport.PlayerData;
+import dbcport.StoryAccess;
+import dbcport.client.DbcPortClient;
+import dbcport.client.StoryScreen;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.function.DoubleFunction;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.minecraft.client.CameraType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
+
+/** The showcase: scenes with a moving camera, 30 pictures for every 20 ticks, and a list of the sounds that belong to them. DBC_PART film1 or film2; FILM names the scenes to shoot (all if empty). */
+final class Film {
+	private static final boolean TALL = "1".equals(System.getenv("TALL"));
+	private static int W = TALL ? 1080 : 1920, H = TALL ? 1920 : 1080;
+	/** Tall films (phone format) have longer takes from further back. */
+	private static int len(int wide, int tall) { return TALL ? tall : wide; }
+	private static double far(double wide, double tall) { return TALL ? tall : wide; }
+	private static final Path OUT = Path.of("film").toAbsolutePath();
+	private static final StringBuilder SOUNDS = new StringBuilder();
+	private static String scene; private static int tick; private static java.util.function.IntConsumer each;
+
+	private static boolean want(String n) { String f = System.getenv("FILM"); return f == null || f.isBlank() || List.of(f.split(",")).contains(n); }
+
+	/** pos and at give the camera's place and what it looks at, by tick; both null keeps the player's own view. */
+	private static void shoot(ClientGameTestContext c, String name, int from, int ticks, DoubleFunction<Vec3> pos, DoubleFunction<Vec3> at) {
+		scene = name;
+		for (int i = from; i < from + ticks; i++) {
+			int k = i; tick = i;
+			if (pos != null) c.runOnClient(m -> { FilmCamera.to = pos.apply(k + 1); FilmCamera.fromAt = at.apply(k); FilmCamera.toAt = at.apply(k + 1); m.options.setCameraType(CameraType.THIRD_PERSON_BACK); FilmCamera.from = pos.apply(k); });
+			for (float d : i % 2 == 0 ? new float[] {0F, 2 / 3F} : new float[] {1 / 3F}) { if (FilmCamera.clock != 0) FilmCamera.clock += 33; c.takeScreenshot(TestScreenshotOptions.of(String.format("%05d", (int) Math.round((i + d) * 1.5))).disableCounterPrefix().withDeltaTicks(d).withSize(W, H).withDestinationDir(OUT.resolve(name))); }
+			if (each != null) each.accept(i); c.waitTick();
+		}
+		scene = null;
+	}
+	/** A camera on a circle: angles in degrees, 0 is south of the subject. */
+	private static DoubleFunction<Vec3> orbit(Vec3 mid, double r, double up, double from, double perTick) { return t -> { double a = Math.toRadians(from + perTick * t); return mid.add(Math.sin(a) * r, up, Math.cos(a) * r); }; }
+	private static DoubleFunction<Vec3> still(Vec3 v) { return t -> v; }
+	private static DoubleFunction<Vec3> glide(Vec3 a, Vec3 b, int ticks) { return t -> { double f = Math.min(1, Math.max(0, t / ticks)); f = f * f * (3 - 2 * f); return a.lerp(b, f); }; }
+	private static void view(ClientGameTestContext c, CameraType t) { c.runOnClient(m -> { FilmCamera.from = null; m.options.setCameraType(t); }); }
+	private static void hud(ClientGameTestContext c, boolean on) { c.runOnClient(m -> { m.gui.hud.getChat().clearMessages(true); if (m.gui.hud.isHidden() == on) m.gui.hud.toggle(); }); }
+	/** Lets the camera's picture settle and the land around it load. */
+	private static void settle(ClientGameTestContext c, DoubleFunction<Vec3> pos, DoubleFunction<Vec3> at, int ticks) { c.runOnClient(m -> { FilmCamera.to = pos.apply(0); FilmCamera.fromAt = FilmCamera.toAt = at.apply(0); m.options.setCameraType(CameraType.THIRD_PERSON_BACK); FilmCamera.from = pos.apply(0); }); c.waitTicks(ticks); }
+
+	static void run(ClientGameTestContext c, String part) {
+		c.runOnClient(m -> { m.options.renderDistance().set(14); m.options.fov().set(60); m.options.bobView().set(false);
+			m.getSoundManager().addListener((s, e, range, open) -> { if (scene == null) return; double d = s.isRelative() || m.player == null ? 0 : m.player.position().distanceTo(new Vec3(s.getX(), s.getY(), s.getZ())); SOUNDS.append(scene).append('\t').append(tick).append('\t').append(s.getSound().getLocation()).append('\t').append(s.getVolume() * Math.max(0, 1 - d / 32)).append('\t').append(s.getPitch()).append('\n'); }); });
+		try (TestSingleplayerContext w = c.worldBuilder().setUseConsistentSettings(false).adjustSettings(o -> o.setSeed("kakarot")).create()) {
+			TestServerContext s = w.getServer(); for (String q : new String[] {"time set 3000", "gamerule minecraft:advance_time false", "gamerule minecraft:advance_weather false", "gamerule minecraft:spawn_mobs false", "gamemode creative @p"}) s.runCommand(q); c.waitTicks(40);
+			java.util.Map<String, BlockPos> m = s.computeOnServer(q -> dbcport.Places.of(q));
+			if (part.equals("film1")) stage(c, s, m.get("cell_arena")); else if (part.equals("film2")) places(c, s, m); else if (part.equals("film6")) planet(c, s); else if (part.equals("film10")) lessons(c, s); else { floor(c, s, m.get("cell_arena")); if (part.equals("film3")) heroes(c, s); else if (part.equals("film4")) monsters(c, s); else if (part.equals("film5")) supers(c, s); else if (part.equals("film8")) attacks(c, s); else if (part.equals("film9")) howto(c, s); else if (part.equals("film11")) games(c, s); else pad(c, s); }
+			Files.createDirectories(OUT); Files.writeString(OUT.resolve("sounds-" + part + ".tsv"), SOUNDS); System.out.println("[DBC-TEST] NEW PART PASSED");
+		} catch (java.io.IOException e) { throw new RuntimeException(e); }
+	}
+
+	/** The user's own hair and hood as long as nothing has changed them; the mod's hair in the forms that have their own. */
+	private static void mine(PlayerData x) { if (x.race < 3) x.hair = x.state == 0 && x.mode == 0 ? -1 : 0; }
+	private static void become(TestServerContext s, int race, java.util.function.Consumer<PlayerData> f) { PlaythroughTest.become(s, race, x -> { f.accept(x); mine(x); }); }
+	private static void hero(TestServerContext s) { PlaythroughTest.hero(s); PlaythroughTest.edit(s, Film::mine); }
+	private static Vec3 o;
+	private static Vec3 p(double x, double y, double z) { return o.add(x, y, z); }
+	private static void home(ClientGameTestContext c, TestServerContext s, float yaw) { s.runCommand("tp @p " + o.x + " " + o.y + " " + o.z + " " + yaw + " 0"); c.waitTicks(4); c.getInput().lookAt(yaw, 0F); c.waitTicks(4); }
+
+	private static void floor(ClientGameTestContext c, TestServerContext s, BlockPos arena) {
+		s.runCommand("execute in minecraft:overworld run tp @p " + (arena.getX() + 21.5) + " 200 " + (arena.getZ() + 21.5)); c.waitTicks(60);
+		int y = s.computeOnServer(m -> player(m).level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, arena.getX() + 21, arena.getZ() + 12)); boolean aside = List.of("film7", "film8", "film9", "film11").contains(String.valueOf(System.getenv("DBC_PART"))); o = new Vec3(arena.getX() + (aside ? 9.5 : 21.5), y, arena.getZ() + 12.5); System.out.println("[DBC-TEST] stage " + o);
+		s.runCommand("kill @e[type=dbcport:fighter]"); s.runCommand("gamemode survival @p"); hero(s); bag(s); home(c, s, 0F); hud(c, false); c.waitTicks(60);
+	}
+	/** One fighter in front of the player, who looks at them and stands still. */
+	private static Fighter foe(ClientGameTestContext c, TestServerContext s, String kind, double z) {
+		s.runCommand("kill @e[type=dbcport:fighter]"); s.runOnServer(m -> StoryAccess.clear(player(m))); c.waitTicks(26);
+		Fighter g = s.computeOnServer(m -> { Fighter f = Fighter.spawn(player(m), kind, p(0, 0, z)); f.setup(kind.equals("CellMax") && z == 14 ? Fighter.ENEMY : Fighter.FRIEND, -1, 1000000, 10, null); f.setNoAi(true); f.setYRot(180); f.setYHeadRot(180); f.yBodyRot = 180; return f; }); c.waitTicks(4); return g;
+	}
+	/** Super Hero's two new forms, transforming for real, and Ultra Instinct. */
+	private static void heroes(ClientGameTestContext c, TestServerContext s) {
+		Object[][] q = {{"beast", 2, Formulas.PATH_BEAST, dbcport.Forms.BEAST_KNOWN}, {"orange", 3, Formulas.PATH_ORANGE, dbcport.Forms.ORANGE_KNOWN}};
+		for (Object[] k : q) if (want((String) k[0])) {
+			become(s, (int) k[1], x -> { x.path = (int) k[2]; x.flags = (int) k[3]; x.release = 60; }); home(c, s, 0F); c.waitTicks(30);
+			var pos = orbit(p(0, 1, 0), 5.6, 0.2, -24, 0.45); var at = still(p(0, 1.3, 0)); settle(c, pos, at, 5); c.getInput().holdKey(DbcPortClient.ASCEND); shoot(c, k[0] + "0", 0, DbcPort.ASCEND_TICKS + 8, pos, at); c.getInput().releaseKey(DbcPortClient.ASCEND); shoot(c, k[0] + "0", DbcPort.ASCEND_TICKS + 8, 44, pos, at); System.out.println("[DBC-TEST] ok: film " + k[0] + " " + data(s).mode);
+			edit(s, PlayerData::fill); var near = orbit(p(0, 1.5, 0), 3.0, 0.1, 40, -1.1); settle(c, near, still(p(0, 1.6, 0)), 4); shoot(c, k[0] + "1", 0, 60, near, still(p(0, 1.6, 0)));
+		}
+		if (want("instinct")) for (int i = 0; i < 3; i++) {
+			int n = i; become(s, 1, x -> { x.god = 3; x.levels[dbcport.Skills.ULTRA_INSTINCT] = 3; x.path = Formulas.PATH_INSTINCT; x.release = 60; }); home(c, s, 0F); edit(s, x -> { x.body = x.maxBody() / 10; x.mode = 3 + n; }); c.waitTicks(30); var pos = orbit(p(0, 1, 0), 5.0, 0.3, -30, 1.0); settle(c, pos, still(p(0, 1.25, 0)), 4); shoot(c, "instinct" + i, 0, 56, pos, still(p(0, 1.25, 0))); System.out.println("[DBC-TEST] ok: film instinct " + data(s).mode);
+		}
+		if (want("instinct3")) { become(s, 1, x -> { x.god = 3; x.levels[dbcport.Skills.ULTRA_INSTINCT] = 3; x.path = Formulas.PATH_INSTINCT; x.release = 60; x.mode = 5; x.tech = 0; x.techs = -1; x.attrs = new int[] {100, 100, 100, 100, 10, 200}; }); foe(c, s, "Jiren", 7); edit(s, x -> { x.body = x.maxBody() / 10; x.mode = 5; }); fire(c, s, "instinct3", 0, 7); }
+	}
+	/** Charges attack n in a picture from the side, lets go and watches it leave. */
+	private static void fire(ClientGameTestContext c, TestServerContext s, String name, int n, double d) {
+		edit(s, x -> { x.tech = n; x.techs = -1; x.ki = x.maxKi(); }); home(c, s, 0F); int cast = dbcport.Tech.of(data(s), n).castTicks() + 4, wait = Math.max(0, cast - (TALL && name.startsWith("atk") ? 17 : 40)), show = cast - wait, after = TALL && name.startsWith("atk") ? 25 : 38;
+		Vec3 side = p(-(d * 1.3 + 4.5), 1.6 + d * 0.15, d / 2 - 0.5), aim = p(0, d > 10 ? 3 : 1.6, d / 2 - 0.2); DoubleFunction<Vec3> start = orbit(p(0, 1, 0), 4.6, 0.6, -58, -0.35), pos = t -> t < show - 8 ? start.apply(t) : glide(start.apply(show - 8), side, 14).apply(t - show + 8), at = t -> t < show - 8 ? p(0, 1.25, 0.5) : glide(p(0, 1.25, 0.5), aim, 14).apply(t - show + 8); settle(c, pos, at, 5); c.getInput().holdKey(DbcPortClient.WAVE); c.waitTicks(wait); shoot(c, name, 0, show, pos, at); c.getInput().releaseKey(DbcPortClient.WAVE); shoot(c, name, show, after, pos, at); c.waitTicks(40);
+	}
+	private static void supers(ClientGameTestContext c, TestServerContext s) {
+		s.runCommand("gamemode survival @p");
+		for (int n : new int[] {22, 24, 25, 27, 28, 29, 30, 31}) if (want("super" + n)) { become(s, 1, x -> { x.techs = -1; x.state = 1; x.release = 60; x.attrs = new int[] {100, 100, 100, 100, 10, 200}; }); double d = n == 28 || n == 24 ? 4.5 : 6.5; foe(c, s, "Raditz", d); fire(c, s, "super" + n, n, d); System.out.println("[DBC-TEST] ok: film " + n + " " + dbcport.Tech.of(data(s), n).name()); }
+	}
+	private static void monsters(ClientGameTestContext c, TestServerContext s) {
+		String[] big = {"SlugGiant", "VegetaApe", "BabyApe", "Janemba", "Hirudegarn", "CellMax"};
+		for (int i = 0; i < big.length; i++) if (want("big" + i)) { become(s, 1, x -> { }); home(c, s, 0F); foe(c, s, big[i], 7); var pos = glide(p(1.8, 1.2, -5.4), p(3.4, 2.4, -6.8), 48); settle(c, pos, still(p(0, 4.0, 6)), 5); shoot(c, "big" + i, 0, 48, pos, still(p(0, 4.0, 6))); }
+		if (want("max0")) { become(s, 1, x -> { }); home(c, s, 0F); foe(c, s, "CellMax", 8); var pos = glide(p(2.2, 0.6, -3.4), p(3.8, 2.8, -9.5), 70); var at = glide(p(0.4, 3.0, 8), p(0, 4.4, 7), 60); settle(c, pos, at, 5); shoot(c, "max0", 0, 76, pos, at); }
+		if (want("max1")) { become(s, 2, x -> { x.path = Formulas.PATH_BEAST; x.flags = dbcport.Forms.BEAST_KNOWN; x.mode = dbcport.Forms.BEAST; x.release = 60; x.attrs = new int[] {100, 100, 1000, 100, 10, 200}; }); home(c, s, 0F); Fighter f = foe(c, s, "CellMax", 14); var pos = glide(p(2.6, 1.5, -5.0), p(3.6, 2.2, -7.0), 70); var at = still(p(0.3, 3.4, 9)); settle(c, pos, at, 5); s.runOnServer(m -> f.charge(0)); shoot(c, "max1", 0, 60, pos, at); s.runOnServer(m -> f.setNoAi(true)); c.waitTicks(20); }
+		if (want("max2")) { become(s, 2, x -> { x.path = Formulas.PATH_BEAST; x.flags = dbcport.Forms.BEAST_KNOWN; x.mode = dbcport.Forms.BEAST; x.release = 60; x.techs = -1; x.attrs = new int[] {100, 100, 100, 100, 10, 200}; }); foe(c, s, "CellMax", 12); fire(c, s, "max2", 20, 12); }
+		String[] ice = {"Freeza1", "Freeza2", "Freeza3", "Freeza4", "Freeza5", "Freeza6", "MechaFreeza", "FreezaGolden"};
+		for (int i = 0; i < ice.length; i++) if (want("ice" + i)) { become(s, 1, x -> { }); foe(c, s, ice[i], 3); s.runCommand("tp @p " + o.x + " " + o.y + " " + (o.z - 9)); c.waitTicks(3); var pos = orbit(p(0, 1, 3), 5.0, 0.2, 158, 1.1); settle(c, pos, still(p(0, 1.35, 3)), 4); shoot(c, "ice" + i, 0, 38, pos, still(p(0, 1.35, 3))); }
+	}
+	private static void pad(ClientGameTestContext c, TestServerContext s) {
+		if (TALL) { W = 1080; H = 860; } c.getInput().resizeWindow(W, H); c.waitTicks(5); PadTest.plug(c); PadTest.ready(s); hud(c, true); view(c, CameraType.THIRD_PERSON_BACK); s.runCommand("effect give @p minecraft:saturation 1000 5 true"); c.waitTicks(20);
+		home(c, s, 0F); PadTest.stick(c, 0, 0, -0.8); shoot(c, "pad0", 0, 12, null, null); PadTest.stick(c, 2, -0.45, 0); shoot(c, "pad0", 12, 26, null, null); PadTest.stick(c, 0, 0, 0); PadTest.stick(c, 2, 0, 0); c.waitTicks(5);
+		home(c, s, 0F); foe(c, s, "Cell4", 11); c.getInput().lookAt(0F, 6F); PadTest.set(c, dbcport.client.Pad.RT, true); shoot(c, "pad1", 0, 18, null, null); PadTest.set(c, dbcport.client.Pad.SOUTH, true); shoot(c, "pad1", 18, 66, null, null); PadTest.set(c, dbcport.client.Pad.SOUTH, false); shoot(c, "pad1", 84, 30, null, null); PadTest.set(c, dbcport.client.Pad.RT, false); c.waitTicks(40); s.runCommand("kill @e[type=dbcport:fighter]");
+		edit(s, PlayerData::fill); home(c, s, 0F); PadTest.set(c, dbcport.client.Pad.LT, true); shoot(c, "pad2", 0, 14, null, null); PadTest.set(c, dbcport.client.Pad.NORTH, true); shoot(c, "pad2", 14, DbcPort.ASCEND_TICKS + 6, null, null); PadTest.set(c, dbcport.client.Pad.NORTH, false); shoot(c, "pad2", DbcPort.ASCEND_TICKS + 20, 24, null, null); PadTest.set(c, dbcport.client.Pad.LT, false); c.waitTicks(5); System.out.println("[DBC-TEST] ok: film pad state " + data(s).state);
+		home(c, s, 180F); PadTest.set(c, dbcport.client.Pad.SOUTH, true); shoot(c, "pad3", 0, 1, null, null); PadTest.set(c, dbcport.client.Pad.SOUTH, false); shoot(c, "pad3", 1, 1, null, null); PadTest.set(c, dbcport.client.Pad.SOUTH, true); shoot(c, "pad3", 2, 32, null, null); System.out.println("[DBC-TEST] ok: film pad flight " + s.computeOnServer(m -> dbcport.Flight.mode(player(m)))); PadTest.set(c, dbcport.client.Pad.SOUTH, false); PadTest.set(c, dbcport.client.Pad.LB, true); PadTest.stick(c, 0, 0, -1); shoot(c, "pad3", 34, 50, null, null); PadTest.set(c, dbcport.client.Pad.LB, false); PadTest.stick(c, 0, 0, 0); c.waitTicks(5);
+		PadTest.set(c, dbcport.client.Pad.BACK, true); shoot(c, "pad4", 0, 3, null, null); PadTest.set(c, dbcport.client.Pad.BACK, false); shoot(c, "pad4", 3, 9, null, null); for (int i = 0; i < 4; i++) { PadTest.set(c, dbcport.client.Pad.DOWN, true); shoot(c, "pad4", 12 + i * 9, 2, null, null); PadTest.set(c, dbcport.client.Pad.DOWN, false); shoot(c, "pad4", 14 + i * 9, 7, null, null); }
+	}
+	/** Every Ki attack, for the guide. FILM names numbers: atk0,atk2 ... */
+	private static void attacks(ClientGameTestContext c, TestServerContext s) {
+		// The Gammas' ray gun, near: both attacks from the side and from the player's own eyes, and the Gammas with theirs
+		if (want("gun")) { for (int n : new int[] {dbcport.Tech.GAMMA_BLASTER, dbcport.Tech.SUPER_GAMMA}) for (int v = 0; v < 2; v++) { become(s, 1, x -> { x.techs = -1; x.state = 0; x.release = 60; x.attrs = new int[] {100, 100, 100, 100, 10, 200}; }); foe(c, s, "Raditz", 7); edit(s, x -> { x.tech = n; x.ki = x.maxKi(); }); home(c, s, 0F);
+				String at = "gun" + (n - dbcport.Tech.GAMMA_BLASTER) + v; DoubleFunction<Vec3> pos = still(p(-2.6, 1.9, 2.0)), to = still(p(-0.1, 1.35, 0.6)); hud(c, v == 1); if (v == 0) settle(c, pos, to, 5); else { view(c, CameraType.FIRST_PERSON); c.waitTicks(5); } c.getInput().holdKey(DbcPortClient.WAVE); c.waitTicks(dbcport.Tech.of(data(s), n).castTicks()); shoot(c, at, 0, 4, v == 0 ? pos : null, v == 0 ? to : null); c.getInput().releaseKey(DbcPortClient.WAVE); shoot(c, at, 4, 14, v == 0 ? pos : null, v == 0 ? to : null); c.waitTicks(420); }
+			for (int i = 1; i < 3; i++) { String at = "gun2" + i; Fighter g = foe(c, s, "Gamma" + i, 7); s.runOnServer(m -> { g.setup(Fighter.ENEMY, -1, 1000000, 1, null); g.setNoAi(false); g.charge(0); }); DoubleFunction<Vec3> pos = still(p(-2.8, 1.9, 4.4)), to = still(p(0, 1.3, 6.4)); settle(c, pos, to, 12); shoot(c, at, 0, 30, pos, to); } }
+		for (int n = 0; n < dbcport.Tech.COUNT; n++) if ((n < dbcport.Tech.CUSTOM || n >= dbcport.Tech.MORE) && want("atk" + n)) { int k = n; become(s, 1, x -> { x.techs = -1; x.state = 0; x.release = 60; x.attrs = new int[] {100, 100, 100, 100, 10, 200}; }); double d = List.of(24, 26, 28, 19).contains(k) ? 4.5 : 6.5; foe(c, s, "Raditz", d); fire(c, s, "atk" + k, k, d); System.out.println("[DBC-TEST] ok: film attack " + k); }
+	}
+	private static void tapped(ClientGameTestContext c, String name, int at, net.minecraft.client.KeyMapping k) { c.getInput().holdKey(k); shoot(c, name, at, 2, null, null); c.getInput().releaseKey(k); }
+	/** Flying step by step and the skills one can see, for the guide. The bars on the screen stay visible. */
+	private static void howto(ClientGameTestContext c, TestServerContext s) {
+		s.runCommand("gamemode survival @p"); s.runCommand("effect give @p minecraft:saturation 1000 5 true"); c.getInput().resizeWindow(W, H); c.waitTicks(5); hud(c, true); view(c, CameraType.THIRD_PERSON_BACK); s.runCommand("team add film"); s.runCommand("team modify film nametagVisibility never"); s.runCommand("team join film @e[type=dbcport:fighter]"); var jump = c.computeOnClient(m -> m.options.keyJump); var up = c.computeOnClient(m -> m.options.keyUp); var sneak = c.computeOnClient(m -> m.options.keyShift); var run = c.computeOnClient(m -> m.options.keySprint);
+		if (want("hfly")) {
+			become(s, 1, x -> { x.release = 0; x.fly = 5; x.attrs = new int[] {100, 100, 100, 100, 100, 100}; }); edit(s, x -> x.release = 0); home(c, s, 180F); c.waitTicks(20); hud(c, true);
+			c.getInput().holdKey(DbcPortClient.RELEASE); shoot(c, "hf0", 0, 90, null, null); c.getInput().releaseKey(DbcPortClient.RELEASE); edit(s, x -> { x.release = 50; x.ki = x.maxKi(); }); c.waitTicks(20);
+			shoot(c, "hf1", 0, 16, null, null); c.getInput().holdKey(jump); shoot(c, "hf1", 16, 1, null, null); c.getInput().releaseKey(jump); shoot(c, "hf1", 17, 1, null, null); c.getInput().holdKey(jump); shoot(c, "hf1", 18, 2, null, null); c.getInput().releaseKey(jump); shoot(c, "hf1", 20, 36, null, null); System.out.println("[DBC-TEST] ok: film flight " + s.computeOnServer(m -> dbcport.Flight.mode(player(m))));
+			c.getInput().holdKey(jump); shoot(c, "hf2", 0, 34, null, null); c.getInput().releaseKey(jump); shoot(c, "hf2", 34, 10, null, null); c.getInput().holdKey(sneak); shoot(c, "hf2", 44, 24, null, null); c.getInput().releaseKey(sneak); shoot(c, "hf2", 68, 8, null, null);
+			c.getInput().holdKeyFor(jump, 40); c.getInput().holdKey(up); shoot(c, "hf3", 0, 40, null, null); c.getInput().holdKey(run); shoot(c, "hf3", 40, 50, null, null); c.getInput().releaseKey(run); c.getInput().releaseKey(up); edit(s, x -> x.ki = 0); shoot(c, "hf4", 0, 50, null, null); c.waitTicks(80); edit(s, PlayerData::fill);
+		}
+		// Lock on and Instant Transmission from over the shoulder, so the player does not hide the enemy
+		if (want("hlock")) {
+			become(s, 1, x -> { for (int i = 0; i < dbcport.Skills.COUNT; i++) if (i != dbcport.Skills.GOD_FORM && i != dbcport.Skills.ULTRA_INSTINCT) x.setSkill(i, dbcport.Skills.max(i)); x.release = 100; x.attrs = new int[] {100, 100, 100, 1000, 100, 100}; });
+			foe(c, s, "Raditz", 6); home(c, s, 4F); hud(c, true); var pos = still(p(-3.4, 3.0, -6.4)); var at = still(p(0.1, 1.0, 2.6)); settle(c, pos, at, 5);
+			var right = c.computeOnClient(m -> m.options.keyRight); shoot(c, "sk6", 0, 12, pos, at); c.getInput().holdKey(DbcPortClient.LOCK); shoot(c, "sk6", 12, 2, pos, at); c.getInput().releaseKey(DbcPortClient.LOCK); shoot(c, "sk6", 14, 10, pos, at); c.getInput().holdKey(right); shoot(c, "sk6", 24, 8, pos, at); c.getInput().releaseKey(right); shoot(c, "sk6", 32, 14, pos, at);
+			edit(s, PlayerData::fill); s.runCommand("tp @p " + o.x + " " + o.y + " " + o.z + " 0 0"); c.waitTicks(12); shoot(c, "sk17", 0, 14, pos, at); c.getInput().holdKey(DbcPortClient.INSTANT); shoot(c, "sk17", 14, 2, pos, at); c.getInput().releaseKey(DbcPortClient.INSTANT); shoot(c, "sk17", 16, 28, pos, at); c.getInput().pressKey(DbcPortClient.LOCK); s.runCommand("kill @e[type=dbcport:fighter]"); c.waitTicks(10); System.out.println("[DBC-TEST] ok: film lock on");
+		}
+		if (want("hskill")) {
+			java.util.function.Consumer<PlayerData> all = x -> { for (int i = 0; i < dbcport.Skills.COUNT; i++) if (i != dbcport.Skills.GOD_FORM && i != dbcport.Skills.ULTRA_INSTINCT) x.setSkill(i, dbcport.Skills.max(i)); x.release = 100; x.attrs = new int[] {100, 100, 100, 1000, 100, 100}; };
+			become(s, 1, all); foe(c, s, "Raditz", 40); home(c, s, 0F); hud(c, true); view(c, CameraType.THIRD_PERSON_BACK); c.waitTicks(10); c.getInput().holdKey(jump); shoot(c, "sk1", 0, 50, null, null); c.getInput().releaseKey(jump); c.waitTicks(40);
+			edit(s, PlayerData::fill); home(c, s, 0F); s.runCommand("kill @e[type=dbcport:fighter]"); c.getInput().holdKey(up); c.getInput().holdKey(run); shoot(c, "sk2", 0, 34, null, null); c.getInput().releaseKey(run); c.getInput().releaseKey(up); c.waitTicks(20);
+			edit(s, x -> { x.fill(); x.ki = x.maxKi() / 4; }); home(c, s, 0F); c.getInput().holdKey(sneak); c.waitTicks(45); shoot(c, "sk7", 0, 60, null, null); c.getInput().releaseKey(sneak);
+			for (int w = 1; w < 3; w++) { int q = w; edit(s, x -> { x.fill(); x.weapon = q; }); home(c, s, 0F); c.waitTicks(10); hud(c, false); var pos = orbit(p(0, 1, 0), 4.2, 0.3, -40, 0.5); settle(c, pos, still(p(0, 1.2, 0)), 4); for (int i = 0; i < 4; i++) { c.getInput().pressKey(o -> o.keyAttack); shoot(c, "sk15" + (w == 1 ? "a" : "b"), i * 10, 10, pos, still(p(0, 1.2, 0))); } }
+			hud(c, true); view(c, CameraType.FIRST_PERSON); edit(s, x -> x.weapon = 0); c.waitTicks(5); c.getInput().pressKey(DbcPortClient.SKILLS); c.waitTicks(8); shoot(c, "skmenu", 0, 40, null, null); c.setScreen(() -> null); c.waitTicks(3); c.getInput().pressKey(DbcPortClient.SHEET); c.waitTicks(8); shoot(c, "sksheet", 0, 40, null, null); c.setScreen(() -> null); hud(c, false);
+			int[][] f = {{dbcport.Forms.MYSTIC, 0}, {dbcport.Forms.DESTROYER, 1}, {3, 2}}; for (int[] k : f) { become(s, 1, x -> { all.accept(x); x.god = 3; x.levels[dbcport.Skills.ULTRA_INSTINCT] = 3; x.release = 60; }); home(c, s, 0F); edit(s, x -> { x.mode = k[0]; if (k[1] == 2) x.body = x.maxBody() / 10; }); c.waitTicks(20); var pos = orbit(p(0, 1, 0), 4.6, 0.3, -25, 1.0); settle(c, pos, still(p(0, 1.25, 0)), 4); shoot(c, "skform" + k[1], 0, 44, pos, still(p(0, 1.25, 0))); }
+		}
+	}
+	/** Whis's three new lessons on Beerus's planet: the ki to punch back, the bed, the lap with the grips. */
+	private static void lessons(ClientGameTestContext c, TestServerContext s) {
+		s.runCommand("gamemode survival @p"); hero(s); c.runOnClient(m -> { m.options.renderDistance().set(20); m.options.broadcastOptions(); }); s.runOnServer(m -> dbcport.Worlds.travel(player(m), dbcport.Worlds.TO_BEERUS)); c.waitTicks(100); s.runCommand("effect give @p minecraft:saturation 1000 5 true"); int from = dbcport.Masters.LESSON;
+		s.runCommand("execute as @p at @s run tp @s 0.5 131 26.5"); c.waitTicks(80); c.getInput().resizeWindow(W, H); c.waitTicks(5); bag(s);
+		if (want("deflect")) {
+			c.getInput().lookAt(0F, 0F); c.waitTicks(3); teach(c, from + 8); c.waitTicks(6); hud(c, true); int[] rest = {0}; Vec3 me = c.computeOnClient(m -> m.player.position()); var pos = glide(me.add(2.4, 2.3, -5.4), me.add(2.0, 2.0, -4.8), 200); var at = still(me.add(0, 1.2, 3)); settle(c, pos, at, 10);
+			for (int i = 0; i < 200; i++) {
+				Vec3 b = s.computeOnServer(m -> { var p = player(m); return p.level().getEntitiesOfClass(dbcport.KiProjectile.class, p.getBoundingBox().inflate(2.6), k -> !(k.getOwner() instanceof net.minecraft.server.level.ServerPlayer)).stream().findFirst().map(net.minecraft.world.entity.Entity::position).orElse(null); }); rest[0]--;
+				if (b != null && rest[0] <= 0) { rest[0] = 16; look(c, b); c.getInput().pressKey(o -> o.keyAttack); } edit(s, x -> x.body = x.maxBody()); shoot(c, "deflect", i, 1, pos, at); if (rest[0] == 16 && b != null) System.out.println("[DBC-TEST] ok: film punch " + i + " " + b.subtract(me) + " " + s.computeOnServer(m -> dbcport.Training.progress(player(m)) + " swing " + player(m).isSwinging()));
+			}
+			System.out.println("[DBC-TEST] ok: film deflect " + s.computeOnServer(m -> dbcport.Training.progress(player(m)))); teach(c, dbcport.Masters.NO_LESSON); c.waitTicks(80);
+		}
+		if (want("bed")) {
+			bag(s); teach(c, from + 7); c.waitTicks(20); hud(c, true); s.runCommand("execute as @p at @s run tp @s 0.5 150 -49.5 180 25"); c.waitTicks(10); view(c, CameraType.THIRD_PERSON_BACK); int at = 0;
+			for (int i = 0; i < 11; i++) {
+				BlockPos b = s.computeOnServer(m -> { for (BlockPos q : BlockPos.betweenClosed(-4, 149, -56, 4, 149, -50)) if (player(m).level().getBlockState(q).is(net.minecraft.world.level.block.Blocks.WOOL.brown())) return q.immutable(); return null; }); if (b == null) break;
+				s.runCommand("execute as @p at @s run tp @s " + (b.getX() + 0.5) + " 150 " + (b.getZ() + 1.8)); c.waitTicks(3); look(c, Vec3.atCenterOf(b).add(0, 0.5, 0)); c.waitTicks(2); shoot(c, "bed", at, 5, null, null); c.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT); shoot(c, "bed", at + 5, 9, null, null); at += 14;
+			}
+			System.out.println("[DBC-TEST] ok: film bed " + s.computeOnServer(m -> dbcport.Training.progress(player(m))));
+			s.runCommand("execute as @p at @s run tp @s 0.5 150 -51.5 180 40"); c.waitTicks(4); int[] low = {0}; for (int i = 0; i < 150 && low[0] < 24; i++) { boolean soon = s.computeOnServer(m -> { var p = player(m); return DbcPort.get(p).body < DbcPort.get(p).maxBody(); }); if (soon || low[0] > 0) low[0]++; shoot(c, "sleeper", i, 1, null, null); }
+			teach(c, dbcport.Masters.NO_LESSON); c.waitTicks(60);
+		}
+		if (want("lap")) {
+			bag(s); s.runCommand("execute as @p at @s run tp @s 0.5 131 26.5"); c.waitTicks(20); teach(c, from + 6); s.runCommand("execute as @p at @s run tp @s -20 131 46.5 -90 0"); c.waitTicks(30); c.getInput().lookAt(-90F, 4F); view(c, CameraType.THIRD_PERSON_BACK); hud(c, true); c.getInput().holdKey(o -> o.keyUp); c.getInput().holdKey(o -> o.keySprint); shoot(c, "lap", 0, 90, null, null); c.getInput().releaseKey(o -> o.keySprint); c.getInput().releaseKey(o -> o.keyUp); System.out.println("[DBC-TEST] ok: film lap " + s.computeOnServer(m -> dbcport.Training.progress(player(m)))); teach(c, dbcport.Masters.NO_LESSON);
+		}
+	}
+	private static void teach(ClientGameTestContext c, int arg) { c.runOnClient(m -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new dbcport.ActionPayload(dbcport.ActionPayload.MASTER, arg))); c.waitTicks(4); }
+	/** The original's two mini-games, on the film's own clock, and the shadow. */
+	private static void games(ClientGameTestContext c, TestServerContext s) {
+		s.runCommand("gamemode survival @p"); c.getInput().resizeWindow(W, H); c.waitTicks(5); hud(c, false); view(c, CameraType.FIRST_PERSON); home(c, s, 0F); FilmCamera.clock = System.currentTimeMillis();
+		if (want("boxing")) {
+			c.setScreen(dbcport.client.AirBoxingScreen::new); c.waitTicks(3); int[] rest = {0}; each = i -> c.runOnClient(m -> { var g = (dbcport.client.AirBoxingScreen) m.gui.screen(); if (rest[0]-- <= 0) for (var k : g.keys) if (k.x <= -106 && k.x > -119) { g.direction(k.id); rest[0] = 4; break; } });
+			shoot(c, "boxing", 0, 200, null, null); each = null; System.out.println("[DBC-TEST] ok: film boxing " + c.computeOnClient(m -> ((dbcport.client.AirBoxingScreen) m.gui.screen()).score)); c.setScreen(() -> null); c.waitTicks(5);
+		}
+		if (want("focus")) {
+			c.setScreen(dbcport.client.ConcentrationScreen::new); c.waitTicks(3); each = i -> { if (i % 11 == 6) c.runOnClient(m -> { var g = (dbcport.client.ConcentrationScreen) m.gui.screen(); for (var b : g.balls) if (b.type == 1) { boolean fresh = !picked.contains(b); if (fresh) { picked.add(b); g.pick(b); break; } } }); };
+			shoot(c, "focus", 0, 120, null, null); each = null; System.out.println("[DBC-TEST] ok: film focus " + c.computeOnClient(m -> ((dbcport.client.ConcentrationScreen) m.gui.screen()).score)); c.setScreen(() -> null); c.waitTicks(5);
+		}
+		FilmCamera.clock = 0;
+		if (want("shadow")) {
+			become(s, 1, x -> { x.release = 60; }); home(c, s, 0F); hud(c, true); c.runOnClient(m -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new dbcport.ActionPayload(dbcport.ActionPayload.TRAIN, dbcport.MiniGames.arg(dbcport.MiniGames.SHADOW, 0, 0)))); c.waitTicks(10); view(c, CameraType.THIRD_PERSON_BACK);
+			Vec3[] cam = {p(-5.5, 1.9, 1.5), p(-5.5, 1.9, 1.5), p(0, 1, 1.5), p(0, 1, 1.5)}; settle(c, still(cam[0]), still(cam[2]), 3);
+			for (int i = 0; i < 130; i++) {
+				Vec3 e = s.computeOnServer(m -> { var p = player(m); return p.level().getEntitiesOfClass(Fighter.class, p.getBoundingBox().inflate(30), k -> k.kind().equals("TrainingShadow")).stream().findFirst().map(net.minecraft.world.entity.Entity::getEyePosition).orElse(null); }); Vec3 me = c.computeOnClient(m -> m.player.position()); int k = i;
+				if (e != null) { look(c, e); Vec3 mid = me.add(e.add(0, -1.6, 0)).scale(0.5), away = e.subtract(me).horizontal(); if (away.length() > 0.3) { away = away.normalize(); Vec3 a = new Vec3(-away.z, 0, away.x).scale(5.2), b = a.scale(-1); if (mid.add(b).distanceTo(cam[1]) < mid.add(a).distanceTo(cam[1])) a = b; cam[0] = cam[1]; cam[2] = cam[3]; cam[1] = cam[1].lerp(mid.add(a).add(0, 1.8, 0), 0.10); cam[3] = cam[3].lerp(mid.add(0, 1.0, 0), 0.25); } }
+				edit(s, x -> { x.body = x.maxBody(); x.stamina = x.maxStamina(); }); if (i % 7 == 0) c.getInput().pressKey(o -> o.keyAttack); Vec3 p0 = cam[0], p1 = cam[1], a0 = cam[2], a1 = cam[3]; shoot(c, "shadow", i, 1, q -> p0.lerp(p1, q - k), q -> a0.lerp(a1, q - k));
+			}
+			System.out.println("[DBC-TEST] ok: film shadow");
+		}
+	}
+	private static final java.util.Set<Object> picked = new java.util.HashSet<>();
+	/** The planet from the air, from below, and Whis's lesson. */
+	private static void planet(ClientGameTestContext c, TestServerContext s) {
+		hero(s); s.runCommand("gamemode spectator @p"); hud(c, false); c.runOnClient(m -> { m.options.renderDistance().set(24); m.options.simulationDistance().set(5); m.options.broadcastOptions(); }); s.runOnServer(m -> dbcport.Worlds.travel(player(m), dbcport.Worlds.TO_BEERUS)); c.waitTicks(60);
+		for (int i = 0; i < 60 && !s.computeOnServer(m -> { var l = player(m).level(); for (int x = -144; x <= 144; x += 16) for (int z = -144; z <= 144; z += 16) if (!l.hasChunk(x >> 4, z >> 4) || l.getBlockState(new BlockPos(x, 129, z)).isAir()) return false; return true; }); i++) c.waitTicks(20);
+		s.runCommand("execute in dbcport:beerus_planet run tp @p 0 178 20"); view(c, CameraType.FIRST_PERSON); for (int i = 0; i < 60 && !c.computeOnClient(m -> { for (int x = -9; x <= 9; x++) for (int z = -9; z <= 9; z++) if (!m.level.getChunkSource().hasChunk(x, z)) return false; return true; }); i++) { c.waitTicks(20); try { Thread.sleep(200); } catch (InterruptedException e) { throw new RuntimeException(e); } }
+		Vec3 mid = new Vec3(0, 175, 0); far(c, "bp0", orbit(mid, 285, 60, 25, 0.35), still(mid.add(0, 5, 0)), 80); far(c, "bp1", orbit(new Vec3(0, 200, -20), 120, 25, -40, 0.5), still(new Vec3(0, 205, -20)), 70); far(c, "bp2", glide(new Vec3(200, 10, 200), new Vec3(190, 90, 215), 70), still(new Vec3(0, 95, 0)), 70); far(c, "bp3", glide(new Vec3(35, 142, 75), new Vec3(-10, 155, 55), 66), still(new Vec3(0, 172, -20)), 66);
+		Vec3 whis = s.computeOnServer(m -> { var l = player(m).level().getEntitiesOfClass(Fighter.class, player(m).getBoundingBox().inflate(120), f -> f.kind().equals("whismaster")); return l.isEmpty() ? null : l.getFirst().position(); }); System.out.println("[DBC-TEST] film whis " + whis); if (whis != null) { s.runCommand("gamemode survival @p"); s.runCommand("execute as @p at @s run tp @s " + whis.x + " " + whis.y + " " + (whis.z + 3)); c.waitTicks(20); c.getInput().lookAt(180F, 0F); far(c, "bp4", orbit(whis.add(0, 1, 1.5), 6.5, 0.8, 60, 0.6), still(whis.add(0, 1.3, 1.5)), 60); }
+	}
+	private static void far(ClientGameTestContext c, String name, DoubleFunction<Vec3> pos, DoubleFunction<Vec3> at, int ticks) {
+		if (!want(name)) return; settle(c, pos, at, 20); for (int i = 0; i < 40 && !c.computeOnClient(m -> m.levelRenderer.hasRenderedAllSections()); i++) { c.waitTicks(10); try { Thread.sleep(300); } catch (InterruptedException e) { throw new RuntimeException(e); } } shoot(c, name, 0, ticks, pos, at);
+	}
+
+	private static void stage(ClientGameTestContext c, TestServerContext s, BlockPos arena) {
+		floor(c, s, arena);
+		if (want("wave")) {
+			become(s, 1, x -> { x.tech = 0; x.techs = -1; x.attrs = new int[] {100, 100, 100, 100, 10, 200}; }); home(c, s, 0F);
+			DoubleFunction<Vec3> pos = t -> t < 66 ? orbit(p(0, 1, 0), 4.4, 0.4, -62, -0.3).apply(t) : glide(orbit(p(0, 1, 0), 4.4, 0.4, -62, -0.3).apply(66), p(far(-8, -10), 2.6, 2.5), 34).apply(t - 66), at = t -> t < 66 ? p(0, 1, 0.4) : glide(p(0, 1, 0.4), p(0, 1.2, far(7, 2.4)), 30).apply(t - 66);
+			settle(c, pos, at, 5); c.getInput().holdKey(DbcPortClient.WAVE); shoot(c, "wave", 0, 66, pos, at); c.getInput().releaseKey(DbcPortClient.WAVE); shoot(c, "wave", 66, len(44, 60), pos, at); c.waitTicks(30);
+		}
+		if (want("wave2") && TALL) {
+			s.runCommand("kill @e[type=dbcport:fighter]"); become(s, 1, x -> { x.tech = 0; x.techs = -1; x.attrs = new int[] {100, 100, 100, 100, 10, 200}; }); edit(s, PlayerData::fill); home(c, s, 0F);
+			var back = glide(p(1.1, 2.4, -4.6), p(1.4, 3.0, -6.2), 110); var ahead = still(p(0, 1.6, 9)); settle(c, back, ahead, 5); c.getInput().holdKey(DbcPortClient.WAVE); shoot(c, "wave2", 0, 66, back, ahead); c.getInput().releaseKey(DbcPortClient.WAVE); shoot(c, "wave2", 66, 34, back, ahead); c.waitTicks(30);
+		}
+		if (want("forms")) {
+			int[] f = {1, 5, 6, 14, 9, 10}; for (int i = 0; i < f.length; i++) { int st = f[i]; become(s, 1, x -> { x.god = 3; x.state = st; x.release = 60; }); home(c, s, 0F); c.waitTicks(30); var pos = orbit(p(0, 1.0, 0), far(4.6, 5.4), 0.3, -25, far(1.2, 1.0)); settle(c, pos, still(p(0, 1.25, 0)), 4); shoot(c, "form" + i, 0, len(42, 50), pos, still(p(0, 1.25, 0))); }
+		}
+		if (want("kaio")) {
+			int[] f = {0, 1, 10}; for (int i = 0; i < f.length; i++) { int st = f[i]; become(s, 1, x -> { x.god = 3; x.state = st; x.kaio = 3; x.kaioSkill = 10; x.release = 60; }); home(c, s, 0F); edit(s, PlayerData::fill); c.waitTicks(30); var pos = orbit(p(0, 1.0, 0), far(5.2, 6.4), 0.4, 28, far(-1.1, -0.8)); settle(c, pos, still(p(0, 1.35, 0)), 4); shoot(c, "kaio" + i, 0, len(44, 72), pos, still(p(0, 1.35, 0))); }
+		}
+		if (want("whis")) {
+			s.runCommand("kill @e[type=dbcport:fighter]");
+			become(s, 1, x -> { }); home(c, s, 0F); s.runOnServer(m -> StoryAccess.trio(player(m), "Whis", "Beerus", "FreezaGolden")); c.waitTicks(20); hud(c, false); s.runCommand("tp @p " + o.x + " " + o.y + " " + (o.z - 7)); c.waitTicks(5);
+			for (int i = 0; i < 3; i++) { double x = (i - 1) * 1.6; var pos = glide(p(x + 1.0, 1.5, -0.9), p(x - 0.6, 1.7, -0.5), len(50, 72)); settle(c, pos, still(p(x, far(0.95, 1.7), 3.4)), 4); shoot(c, "gods" + i, 0, len(50, 72), pos, still(p(x, far(0.95, 1.7), 3.4))); }
+			s.runOnServer(m -> StoryAccess.clear(player(m)));
+		}
+		if (want("train")) {
+			story(s, "beerus", at("beerus", "whis1"), false); view(c, CameraType.FIRST_PERSON); hud(c, true); c.waitTicks(3); c.getInput().pressKey(DbcPortClient.STORY); c.waitForScreen(StoryScreen.class); c.waitTicks(4); shoot(c, "story", 0, 70, null, null); c.setScreen(() -> null); hud(c, false);
+		}
+		if (want("fuse")) {
+			become(s, 1, x -> { x.levels[0] = 0; }); edit(s, x -> { x.setSkill(0, 10); x.fuseRest = 0; }); home(c, s, 0F); dbcport.FusionAccess.luck(1); Fighter g = s.computeOnServer(m -> dbcport.FusionAccess.resident(player(m), "gokumaster", p(0, 0, 3))); c.waitTicks(6); look(c, g); c.waitTicks(4);
+			var pos = orbit(p(far(-0.6, 0), 1, far(0.4, 1.4)), far(5.4, 8.4), 0.7, far(28, 62), -0.25); settle(c, pos, still(p(far(-0.6, 0), 0.95, far(0.4, 1.4))), 4); look(c, g); c.waitTicks(2); c.getInput().pressKey(DbcPortClient.FUSE); c.waitTicks(1); each = i -> { if (i < 71) s.runOnServer(m -> dbcport.FusionAccess.hold(player(m), 72 - i)); }; shoot(c, "fuse", 0, 96, pos, still(p(far(-0.6, 0), 0.95, far(0.4, 1.4)))); each = null;
+			System.out.println("[DBC-TEST] ok: film fused " + data(s).fuse); edit(s, x -> { x.state = 1; x.fill(); }); c.waitTicks(30); Vec3 at = c.computeOnClient(m -> m.player.position()).add(0, 1.2, 0); c.getInput().lookAt(0F, 0F); c.waitTicks(3); var turn = orbit(at, far(4.2, 5.4), 0.2, -30, far(1.1, 0.7)); settle(c, turn, still(at), 4); shoot(c, "fused", 0, len(56, 90), turn, still(at));
+			edit(s, x -> { x.fuse = 0; x.fuseTime = 0; x.fuseRest = 0; }); s.runCommand("kill @e[type=dbcport:fighter]");
+		}
+		if (want("cast")) {
+			s.runCommand("kill @e[type=dbcport:fighter]");
+			become(s, 1, x -> { }); s.runCommand("tp @p " + o.x + " " + o.y + " " + (o.z - 8)); c.waitTicks(5); s.runOnServer(m -> StoryAccess.line(player(m), List.of("Freeza1", "Cell4", "BuuKid", "Hit", "Jiren", "GokuBlackRose", "DBSBroly4", "Raditz", "Nappa", "Vegeta", "Ginyu", "BuuFat", "KingPiccolo", "Zamasu_fused"))); c.waitTicks(20);
+			var pos = glide(p(far(-4.5, -6), far(1.9, 2.4), far(-7, -11)), p(far(4.5, 6), far(2.1, 2.6), far(-7, -11)), len(96, 170)); DoubleFunction<Vec3> at = t -> pos.apply(t).multiply(1, 0, 1).add(0, o.y + 1.2, 6); settle(c, pos, at, 5); shoot(c, "cast", 0, len(96, 170), pos, at); s.runOnServer(m -> StoryAccess.clear(player(m)));
+		}
+		if (want("fly")) {
+			become(s, 1, x -> { x.fly = 10; x.state = 1; x.release = 60; }); view(c, CameraType.THIRD_PERSON_BACK); s.runCommand("tp @p " + o.x + " " + (o.y + 26) + " " + o.z + " 200 0"); c.getInput().lookAt(200F, 4F); c.waitTicks(1); c.getInput().pressKey(DbcPortClient.FLY); c.waitTicks(4); c.getInput().holdKeyFor(k -> k.keyJump, 12); c.waitTicks(20);
+			c.getInput().holdKey(k -> k.keyUp); shoot(c, "fly", 0, 24, null, null); c.getInput().holdKey(k -> k.keySprint); shoot(c, "fly", 24, len(60, 170), null, null); c.getInput().releaseKey(k -> k.keySprint); c.getInput().releaseKey(k -> k.keyUp); c.getInput().pressKey(DbcPortClient.FLY); c.waitTicks(3);
+		}
+		if (want("shenron")) {
+			s.runCommand("time set " + len(12750, 12300)); become(s, 1, x -> { }); home(c, s, 0F); c.waitTicks(20); s.runOnServer(m -> dbcport.DragonBallsAccess.call(player(m), "Dragon", 2)); c.waitTicks(6); var pos = glide(p(6, 3, far(-33, -31)), p(-6, 6, far(-28, -27)), len(90, 170)); var at = glide(p(0, far(11, 16), 3), p(0, far(13, 17), 3), len(90, 170)); settle(c, pos, at, 6); shoot(c, "shenron", 0, len(90, 170), pos, at); s.runOnServer(m -> StoryAccess.clear(player(m)));
+		}
+	}
+
+	private static void places(ClientGameTestContext c, TestServerContext s, java.util.Map<String, BlockPos> m) {
+		s.runCommand("gamemode spectator @p"); hud(c, false);
+		round(c, s, "minecraft:overworld", "goku_house", Vec3.atLowerCornerOf(m.get("goku_house")).add(18, 6, 18), 34, 13, 200, 0.45);
+		round(c, s, "minecraft:overworld", "kame_house", Vec3.atLowerCornerOf(m.get("kame_house")).add(29, 14, 29), 40, 14, 210, 0.45);
+		round(c, s, "dbcport:namek", "guru_house", Vec3.atLowerCornerOf(m.get("guru_house")).add(12, 7, 12), 32, 12, 215, 0.45);
+		round(c, s, "dbcport:namek", "frieza_ship", Vec3.atLowerCornerOf(m.get("frieza_ship")).add(15, 7, 15), 36, 12, 215, 0.45);
+		round(c, s, "minecraft:overworld", "lookout", new Vec3(69, 214, 40), 85, 26, 210, 0.4);
+		round(c, s, "dbcport:other_world", "king_kai", new Vec3(107, 165, -3718), 125, 48, 200, 0.4);
+		s.runCommand("execute in dbcport:other_world run tp @p 107.5 206 -3714.5 180 0"); c.waitTicks(60); if (want("king_kai2")) { var pos = glide(new Vec3(122, 210, -3700), new Vec3(98, 208, -3706), len(80, 110)); settle(c, pos, still(new Vec3(106, 207, -3722)), 20); shoot(c, "king_kai2", 0, len(80, 110), pos, still(new Vec3(106, 207, -3722))); }
+	}
+	private static void round(ClientGameTestContext c, TestServerContext s, String world, String name, Vec3 mid, double r, double up, double from, double turn) {
+		if (!want(name)) return; view(c, CameraType.FIRST_PERSON);
+		var pos = orbit(mid, r * far(1, 1.45), up * far(1, 1.3), from, turn); Vec3 a = pos.apply(35); s.runCommand("execute in " + world + " run tp @p " + a.x + " " + a.y + " " + a.z); c.waitTicks(100); settle(c, pos, still(mid), 60); shoot(c, name, 0, len(70, name.equals("king_kai") ? 100 : 66), pos, still(mid)); view(c, CameraType.FIRST_PERSON); c.waitTicks(3);
+	}
+}

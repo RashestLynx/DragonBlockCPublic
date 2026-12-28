@@ -1,0 +1,11 @@
+{
+ "type": "dbcport:other_world",
+ "generator": {
+  "type": "minecraft:noise",
+  "settings": "dbcport:other_world",
+  "biome_source": {
+   "type": "minecraft:fixed",
+   "biome": "dbcport:other_world"
+  }
+ }
+}
