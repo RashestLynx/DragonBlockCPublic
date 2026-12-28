@@ -91,8 +91,17 @@ def wear(f,parent,hair,col,tip=None):
         H,W=q.a.shape[:2]
         for x in range(W): q.a[:,x]*=(1.08 if (x+f.rnd.randint(3))%3 else .86)
         if tip is not None: q.a[:max(1,H//5)]=q.a[:max(1,H//5)]*.4+rgb(tip)*.6
+    tone=[1.0]
+    def shade(t):
+        """a lock darker at the root and lighter at the end; fine strands along it"""
+        c=rgb(col)*(.86+.14*t)*tone[0]; c=c+(rgb(tip)-c)*max(0,t-.35)*.9 if tip is not None else c*(1+.12*t)
+        def go_(q):
+            q.a[:]=c
+            for x in range(q.a.shape[1]): q.a[:,x]*=(1.05 if f.rnd.randint(3) else .9)
+        return go_
     def go(o,p):
-        i=f.part(p,o['at'],o['rot'],[f.box(b[0],b[1],b[2],int(b[3]),int(b[4]),int(b[5]),col,{'*':paint}) for b in o['boxes']])
+        if p==parent and any(len(b)>7 for b in o['boxes']): tone[0]=f.rnd.choice((.84,.94,1.04,1.12) if rgb(col).max()<224 else (.97,1.0,1.03))
+        i=f.part(p,o['at'],o['rot'],[f.box(b[0],b[1],b[2],int(b[3]),int(b[4]),int(b[5]),col,{'*':paint if len(b)<8 else shade(b[7])},grow=b[6] if len(b)>6 else 0) for b in o['boxes']])
         for k in o['kids']: go(k,i)
     for o in hair: go(o,parent)
 

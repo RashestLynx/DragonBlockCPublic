@@ -57,10 +57,8 @@ for d in('dimension','dimension_type','worldgen/biome','worldgen/material_rule',
         if not re.search('dragon_world|beerus',f): put(f,'other-worlds/'+d)
 # ---- characters: those whose shape and picture are wholly drawn by us; without the movements, which are the mod's ----
 sys.path.insert(0,P+'tools'); import superhero_models as M, sparking_models as S, manga_models as G
-m=rd(A+'fighters/models.json'); S.SRC.update(m); mv=M.moves(m); used=[]; b0=S.borrow
-def b_(*a,**k): used.append(1); return b0(*a,**k)
-S.borrow=b_; own=[]; left=[]
-for q,t,go in S.LIST: used.clear(); f=go(mv); (left if used else own).append((q,t,f.tex))
+m=rd(A+'fighters/models.json'); S.SRC.update(m); mv=M.moves(m); own=[]; left=[]
+for q,t,go in S.LIST: f=go(mv); (left if q in S.THEIRS else own).append((q,t,f.tex))
 own+=[(q,q,m[q]['tex']) for q in m if m[q]['tex'].startswith('sh_') and q not in('Dinodroid','GokuUI')]; left+=[('Dinodroid','Dinodroid',''),('GokuUI','Goku, Ultra Instinct','')]
 models={}
 for q,t,x in own:

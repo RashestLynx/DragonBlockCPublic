@@ -5,16 +5,36 @@ import superhero_models as M
 from superhero_models import Fig,HEAD,SKIN,face,rows,both,spots,spike,lock,wear,human,old,rgb
 GOLD,GOLD_TIP,BLACK,BLUE_H=0xFCE97A,0xFFF8C8,0x1C1C22,0x3FC8F0
 dk=lambda c,k=.72:int(sum(int(min(255,v*k))<<s for v,s in zip(rgb(c),(16,8,0))))
-SRC={}
+SRC={}; THEIRS=set()   # who wears hair of the mod: make_public.py keeps those out of the public repository
 def borrow(f,parent,src,col,tip=None,grow=0):
     """the hair of a character of the mod, box by box, in another colour"""
-    P=SRC[src]['parts']; root=next(i for i,p in enumerate(P) if 'yaw' in p); at={root:parent}
+    THEIRS.add(f.name); P=SRC[src]['parts']; root=next(i for i,p in enumerate(P) if 'yaw' in p); at={root:parent}
     def paint(q):
         for x in range(q.a.shape[1]): q.a[:,x]*=(1.08 if (x+f.rnd.randint(3))%3 else .86)
     for i,p in enumerate(P):
         if p['p'] not in at: continue
         b=[f.box(q[2],q[3],q[4],*[max(1,int(round(v))) for v in q[5:8]],col,{'*':paint},grow=q[8]+grow) for q in p['b'] if [round(v) for v in q[5:8]]!=[8,8,8]]
         at[i]=f.part(at[p['p']],p['at'],p['rot'],b)
+def original_fourth(col,tip=None,bangs=True):
+    """the mod's own hair of the fourth stage, which the user likes best: read from hair.json and laid out as Hair.java does it (56 places, each a lock of up to four pieces)"""
+    def go(f,p):
+        THEIRS.add(f.name); code=json.load(open(M.A+'hair/hair.json'))['ss4']; two=lambda i:(ord(code[i])-48)*10+ord(code[i+1])-48; dial=lambda i:(min(82,max(18,two(i)))-50)*.1
+        side=[0,0,0,0,1,1,1,2,2,3]; right=[3,2,1,0,3,2,1,3,2,3]; left=[0,1,2,3,1,2,3,2,3,3]; wide=[1.1,1,.9,.8]; hinge=[0,1.5,2.5,2.5]
+        for n in range(0 if bangs else 4,56):
+            a=n*14; long=two(a)
+            if not long: continue
+            x,y,z,b,q=[dial(a+k) for k in(2,4,6,8,10)]; F,R,L,B=n<4,4<=n<14,14<=n<24,24<=n<40; i=n-(0 if F else 4 if R else 14 if L else 24 if B else 40)
+            at=(-2.999+(i*2 if F else -1 if R else 7 if L else i%4*2),-7+(side[i]*2 if R or L else i//4*2 if B else -.5),-3.999+(right[i]*2+1 if R else left[i]*2+1 if L else 8 if B else 0 if F else i//4*2+.9))
+            bend=[0,b*.3*(1-q*.3 if q>.5 else 1-q*.1 if q<-.5 else 1),b*.3,b*.3*(1+q*.1 if q>.5 else 1+q*.3 if q<-.5 else 1)]; grow=[1,min(long/33,1),min(1,max(0,(long-33)/33)),max(0,(long-66)/33)]; h=p[0]; tone=f.rnd.choice((.88,.95,1.02,1.09))
+            for s in range(4):
+                if s and grow[s]<=0: break
+                c=rgb(col)*tone; c=c if tip is None else c+(rgb(tip)-c)*s/3*.55
+                def paint(q_,c=c):
+                    q_.a[:]=c
+                    for k in range(q_.a.shape[1]): q_.a[:,k]*=(1.04 if f.rnd.randint(3) else .92)
+                rot=(x,y,z) if s==0 else (bend[s],0,0) if F or B else (0,0,bend[s] if L else -bend[s])
+                h=f.part(h,at if s==0 else (0,hinge[s]+grow[s-1]*.15-.15,0),rot,[f.box(-1,-1 if s==0 else 0,-1,2,max(1,int(round(3*grow[s]))),2,col,{'*':paint},grow=wide[s]-1)])
+    return go
 def cap(f,h,col,low=5): f.part(h,(0,0,0),(0,0,0),[f.box(-4,-8,-4,8,2,8,col,grow=.12),f.box(-4,-6,1,8,low,3,col,grow=.12)])
 S5=[(4,4),(3,4),(2,3),(1,2)]; S6=[(4,5),(3,5),(2,4),(1,3)]; S3=[(3,3),(2,2),(1,2)]
 def mane(n=7,front=True):
@@ -30,6 +50,30 @@ def wild():
     for rx,rz,at in((-.15,.35,(1.6,-6.4,-1.8)),(-.15,-.4,(-1.6,-6.4,-1.8)),(-.4,0,(0,-6.4,-.4)),(-.5,.8,(3,-5.4,0)),(-.5,-.8,(-3,-5.4,0)),(-.9,.3,(1.6,-5.4,1.4)),(-.9,-.3,(-1.6,-5.4,1.4)),(-.7,1.3,(3,-4,1)),(-.7,-1.3,(-3,-4,1))): l.append(spike(rx,rz,at,S5))
     for x in(-3,-1.4,.2,1.8,3.2): l.append(lock((x,-3.4,2.2),-x*.07,[(-1.7,4,3),(-.8,4,5),(-.2,3,4),(.1,2,3)]))
     return l
+def sweep(at,rx,rz,w,length,bend=(0,0),n=5,flat=.8,tip=.9,fat=1.35):
+    """one thick lock in n pieces, as the mod builds its hair, but running out into a point; bend: how much it turns in all; fat: above 1 it stays broad for longer"""
+    root=last=None; h=length/n
+    for i in range(n):
+        k=w+(tip-w)*(i/(n-1))**fat; a=max(1,int(k)); g=(k-a)/2; d=max(1,int(round(a*flat))); L=int(round(h+1))
+        q={'at':list(at) if i==0 else [0,-h,0],'rot':[rx,0,rz] if i==0 else [bend[0]/(n-1),0,bend[1]/(n-1)],'boxes':[(-a/2,-L,-d/2,a,L,d,g,i/(n-1))],'kids':[]}
+        if last: last['kids']=[q]
+        else: root=q
+        last=q
+    return root
+def shingles(rows):
+    """hair down the back in rows that lie over each other, every lock ending in a point that stands off a little. rows: (height, how far back, half width, locks, length, steepness)"""
+    l=[]
+    for r,(y,z,hw,n,length,rx) in enumerate(rows):
+        for i in range(n):
+            t=(i/(n-1)*2-1) if n>1 else 0; l.append(sweep((t*hw,y+abs(t)*.5,z-abs(t)*1.1),rx,-t*.4+(.06 if (i+r)%2 else -.05),5,length*(1-.12*abs(t))*(1.1 if (i+r)%2 else .92),(-.35,t*.3),5,.6))
+    return l
+def third(up=1.0,front=True):
+    """hair of the third stage: no fringe but one single lock that falls over the brow (the user's wish), everything swept up and back, a mane of big overlapping locks as wide as the shoulders down past the belt"""
+    l=[sweep((-1.3,-7.9,-3.7),2.45,-.3,3,5.1,(.95,.75),6,.6,.9)] if front else []
+    l+=[sweep((-1.5,-6.8,-2.6),-.12,-.16,5,11*up,(-.75,.1)),sweep((1.8,-6.8,-2.6),-.16,.28,5,10.2*up,(-.7,-.1)),sweep((-3,-6.2,-2.2),-.2,-.6,5,10.6*up,(-.55,.25)),sweep((3.1,-6,-2.2),-.2,.72,5,11*up,(-.55,-.3)),
+        sweep((.2,-7,-1),-.42,.05,6,11.4*up,(-.65,.05)),sweep((-1.8,-6.4,.5),-.72,-.3,6,11*up,(-.5,.05)),sweep((1.8,-6.2,.5),-.76,.34,6,10.4*up,(-.5,-.05)),sweep((0,-6,2.2),-1.15,0,6,10.5,(-.5,0))]
+    for s,a in((-1,1.0),(1,.94)): l+=[sweep((s*3.4,-4.8,-1.4),-.45,s*1.2,5,10.4*a,(-.35,-s*.2)),sweep((s*3.5,-2.6,-.4),-.75,s*1.75,5,10*a,(-.3,s*.05)),sweep((s*3.3,-.6,1),-1.1,s*2.2,5,10*a,(-.25,s*.2)),sweep((s*2.9,-5,1.4),-1.0,s*.85,5,10.6*a,(-.4,0))]
+    return l+shingles([(-4.8,3.4,2.6,3,10.5,-1.8),(-2,4.4,3.6,3,11.5,-2.25),(1.5,5.2,3.8,4,12,-2.5),(5.5,5.6,3.6,3,12,-2.7),(9.5,5.6,2,2,11,-2.85)])
 def flame():
     """hair that stands straight up"""
     return [spike(rx,rz,at,S5) for rx,rz,at in((.12,.05,(.6,-6.4,-2.4)),(.1,-.22,(-1.6,-6.2,-2.2)),(.1,.3,(2.4,-6,-2)),(-.1,.1,(1,-6.4,0)),(-.1,-.15,(-1,-6.4,0)),(-.1,.45,(2.8,-5.8,0)),(-.1,-.45,(-2.8,-5.8,0)),(-.4,0,(0,-6,1.8)),(-.4,.4,(2,-5.6,1.8)),(-.4,-.4,(-2,-5.6,1.8)),(-.9,.2,(1.4,-4,2)),(-.9,-.2,(-1.4,-4,2)))]
@@ -152,7 +196,7 @@ SA=0xF2F2EE
 G=lambda c=GOLD:hairdo('Goku_enemy',c); V=lambda c=BLACK:hairdo('Vegeta_enemy',c); GH=lambda c=BLACK:hairdo('Gohan_enemy',c); TR=lambda c:hairdo('Trunks_enemy',c,capped=False); BR=lambda c:hairdo('DBSBroly4',c,capped=False)
 SSJ=dict(eye=0x2FA8A0,brow=0xE8C22E)
 GOKU=gi(0xE8782A,0x2A54A8,0x2A54A8,0x2A54A8,0x2A54A8,mark=0x1A1A1E); PUR=gi(0x5A3C96,0xB0343C,0x8A5A2C,None,0xB0343C,sleeve=False); FUS=bare(0xF4F4F0,0x24242C,0x2A54A8,0x3FA8D8,vest=0x2C3E78)
-eyeline=lambda c:lambda q:(q.put(0,3,8,.5,c),)
+eyeline=lambda c:lambda q:(q.text(1,4.5,['r.......','r.......','.rrrr...'],c),q.text(3,4.5,['.......r','.......r','...rrrr.'],c))   # the red rim round the eyes, below and outside
 # ---- Dragon Ball ----
 who('GokuKid','Goku (boy)',gi(0x2E5EB0,0xF0F0EA,0x2A3A80,None,0xB0343C,sleeve=False),[G(BLACK),tail(0x6A4424,3,1)],scale=.68,calm=True)
 who('ChiChi','Chi-Chi',robe(0x7A3C9C,0xE8A030,0x2A3A80),[bob(BLACK,5),lambda f,p:f.part(p[0],(0,-8,2),(0,0,0),[f.box(-2,-2,-1,4,3,4,BLACK)])],calm=True,scale=.92)
@@ -162,7 +206,7 @@ who('GohanBoy','Gohan (Super Saiyan)',PUR,[hairdo(flame(),GOLD,GOLD_TIP),cape(SA
 who('GohanSSJ2','Gohan (Super Saiyan 2)',PUR,[hairdo([M.forelock(.7)]+flame(),GOLD,GOLD_TIP)],scale=.8,**SSJ)
 who('GohanFuture','Gohan (Future)',GOKU,[hairdo(M.gohan_hair(),BLACK)],mark=lambda q:(q.put(5,2,.5,4,0xB06A50),))
 who('GreatSaiyaman','Great Saiyaman',gi(0x2FA05A,0xE8B936,0xF2F2EE,0x24242C,0xF2F2EE),[cape(0xC8322A),hat(0xE87A2A,4),lambda f,p:f.part(p[0],(0,0,0),(0,0,0),[f.box(-4,-5,-4,8,2,3,0x22303A,grow=.4)]),lambda f,p:[f.part(p[0],(s*3,-9.5,-2),(0,0,s*.3),[f.box(-.5,-4,-.5,1,4,1,0xE8B936)]) for s in(-1,1)]],calm=True)
-who('GokuSSJ3','Goku (Super Saiyan 3)',GOKU,[hairdo(mane(),GOLD,GOLD_TIP)],eye=0x2FA8A0,brow=0xE8B884)
+who('GokuSSJ3','Goku (Super Saiyan 3)',GOKU,[hairdo(third(),GOLD,GOLD_TIP)],eye=0x2FA8A0,brow=0xE8B884)
 who('VegetaMajin','Majin Vegeta',plate(0x243A7A,0x243A7A,0x243A7A,0xF2F2EE,0xF2F2EE,pads=False,flaps=False),[V(GOLD)],mark=lambda q:(q.text(3.25,.75,['M.M','MMM','M.M'],0x2A1A4A),),**SSJ)
 who('VegetaApe','Great Ape Vegeta',plate(0x6A4424,0xE4DCC0,0xA8702C,0x6A4424),[lambda f,p:f.part(p[0],(0,0,0),(0,0,0),[f.box(-2.5,-4,-7,5,4,4,0xC89868,{'f':lambda q:(q.put(.5,2,4,1.5,0x5A1A18),q.put(.5,2,.75,.75,0xFFFFFF),q.put(3.75,2,.75,.75,0xFFFFFF),q.put(1,.5,1,.75,0x3A2214),q.put(3,.5,1,.75,0x3A2214))}),f.box(-4,-8,-4,8,8,8,0x5A3A1E,{'f':lambda q:q.put(1,3,6,5,0xC89868)},grow=.3)]),ears(0x5A3A1E,1),lambda f,p:tail(0x5A3A1E,5,2)(f,p),lambda f,p:f.part(p[0],(0,0,0),(0,0,0),[f.box(-3,-5,-4.6,6,1,1,0xE8201C,{'f':lambda q:(q.put(2.5,0,1,1,0x3A2214),)})])],skin=0x6A4424,eye=0xE8201C,scale=4,size=(2.8,7.4),aw=5,torso=(10,12,6),glow=True)
 who('Goten','Goten',gi(0xE8782A,0x2A54A8,0x2A54A8,0x2A54A8,0x2A54A8),[G(BLACK)],scale=.62,calm=True)
@@ -170,7 +214,7 @@ who('GotenSSJ','Goten (Super Saiyan)',gi(0xE8782A,0x2A54A8,0x2A54A8,0x2A54A8,0x2
 who('TrunksKid','Trunks (boy)',gi(0x3A7A4A,0xE8A030,0xB8842C,0xE8A030,0xE8A030),[TR(0xB9A2D8)],scale=.66,eye=0x3A78C8,brow=0x8A74A8)
 who('TrunksKidSSJ','Trunks (boy, Super Saiyan)',gi(0x3A7A4A,0xE8A030,0xB8842C,0xE8A030,0xE8A030),[hairdo('Trunks_enemy2',GOLD,capped=False)],scale=.66,**SSJ)
 who('Gotenks','Gotenks (Super Saiyan)',FUS,[hairdo(flame(),GOLD,0xD8C8F0),puffs(0xE8A030)],scale=.78,**SSJ)
-who('GotenksSSJ3','Gotenks (Super Saiyan 3)',FUS,[hairdo(mane(),GOLD,GOLD_TIP),puffs(0xE8A030)],scale=.78,eye=0x2FA8A0,brow=0xE8B884)
+who('GotenksSSJ3','Gotenks (Super Saiyan 3)',FUS,[hairdo(third(),GOLD,GOLD_TIP),puffs(0xE8A030)],scale=.78,eye=0x2FA8A0,brow=0xE8B884)
 VT=gi(0x2A54A8,0x3FA8D8,0xF2F2EE,0xE8782A,0xF2F2EE); PO=lambda f,p:[f.part(p[0],(s*4.4,-2,0),(0,0,0),[f.box(-.5,0,-.5,1,2,1,0xE8B936)]) for s in(-1,1)]
 who('Vegito','Vegito',VT,[V(0x2A2420),PO])
 who('VegitoSSJ','Super Vegito',VT,[hairdo('Vegeta_enemy2',GOLD),PO],**SSJ)
@@ -240,9 +284,9 @@ who('Pikkon','Pikkon',robe(0xF2F2EE,0x3A5AA8,0x6A4A2C),[hat(0xF2F2EE,3),cape(0xF
 # ---- Dragon Ball GT ----
 who('GokuGT','Goku (GT)',gi(0x3A78C8,0xF2F2EE,0x2A2A34,None,0xF2F2EE,pants=0xE8D8A0),[G(BLACK),tail(0x6A4424,3,1)],scale=.68,calm=True)
 FURC=0xB4264C
-who('GokuSS4','Goku (Super Saiyan 4)',bare(0xE8D070,0x2A54A8,0x2A54A8,0x2A54A8,fur=FURC),[hairdo(wild(),BLACK),tail(FURC,4,2)],eye=0xE8C030,mark=eyeline(FURC),scale=1.05)
-who('VegetaSS4','Vegeta (Super Saiyan 4)',bare(0x2A2A34,0xF2F2EE,0x2A2A34,0xF2F2EE,fur=FURC),[hairdo(wild()[2:],0x4A2A20),V(0x4A2A20),tail(FURC,4,2)],eye=0xE8C030,mark=eyeline(FURC))
-who('GogetaSS4','Gogeta (Super Saiyan 4)',bare(0xF2F2EE,0x24242C,0x2A54A8,0x3FA8D8,fur=FURC),[hairdo(wild(),0xC8282A,0xE84A40),lambda f,p:f.part(p[1],(0,0,0),(0,0,0),[f.box(-5,-1,-3,3,8,6,0x8A6A2C),f.box(2,-1,-3,3,8,6,0x8A6A2C)]),tail(FURC,4,2)],eye=0xE8C030,mark=eyeline(FURC),scale=1.05)
+who('GokuSS4','Goku (Super Saiyan 4)',bare(0xE8D070,0x2A54A8,0x2A54A8,0x2A54A8,fur=FURC),[original_fourth(0x2A2A34),tail(FURC,4,2)],eye=0xE8C030,mark=eyeline(FURC),scale=1.05)
+who('VegetaSS4','Vegeta (Super Saiyan 4)',bare(0x2A2A34,0xF2F2EE,0x2A2A34,0xF2F2EE,fur=FURC),[original_fourth(0x4A2A20,bangs=False),V(0x4A2A20),tail(FURC,4,2)],eye=0xE8C030,mark=eyeline(FURC))
+who('GogetaSS4','Gogeta (Super Saiyan 4)',bare(0xF2F2EE,0x24242C,0x2A54A8,0x3FA8D8,fur=FURC),[original_fourth(0xC4242C,0xE84A40),lambda f,p:f.part(p[1],(0,0,0),(0,0,0),[f.box(-5,-1,-3,3,8,6,0x8A6A2C),f.box(2,-1,-3,3,8,6,0x8A6A2C)]),tail(FURC,4,2)],eye=0xE8C030,mark=eyeline(FURC),scale=1.05)
 who('PanGT','Pan (GT)',coat(0xC8322A,0xC8322A,0x8A98A8,0x6A7080,sleeve=2,hands=0x3A3A44),[bob(BLACK,5),lambda f,p:f.part(p[0],(0,0,0),(0,0,0),[f.box(-4,-8,-4,8,3,8,0xE87A2A,grow=.5)])],scale=.72)
 who('TrunksGT','Trunks (GT)',coat(0x3A4A6A,0x2A2A34,0x8A8A92,0xE8B936,sleeve=2,hands=0x6A4A2C),[TR(0xB9A2D8)],eye=0x3A78C8,brow=0x8A74A8)
 who('Uub','Uub',bare(0xF2F2EE,0x8A5A2C,0xE8B936,0xE8B936,vest=0xC87A3A),[hairdo('Vegeta_enemy',BLACK)],skin=0x9A6440)
@@ -261,9 +305,9 @@ who('OmegaShenron','Omega Shenron',suit(0x9AA8C8,0xE8E8EE,0x3A4668),[horns(0x3A4
 DM=gi(0xE8782A,0x2A54A8,0x2A2A34,0x2A54A8,0x2A54A8)
 who('GokuMini','Goku (Mini)',DM,[G(BLACK)],scale=.66,calm=True)
 who('GokuMiniSSJ','Goku (Mini, Super Saiyan)',DM,[hairdo('Goku_enemy2',GOLD)],scale=.66,**SSJ)
-who('GokuSS4D','Goku (Super Saiyan 4, Daima)',bare(0xE8782A,0x2A2A34,0x2A54A8,0x2A54A8,fur=0xC03A5A),[hairdo(wild(),0xB0304A,0xD85068),tail(0xC03A5A,4,2)],eye=0xE8C030,mark=eyeline(0xC03A5A),scale=1.05)
+who('GokuSS4D','Goku (Super Saiyan 4, Daima)',bare(0xE8782A,0x2A2A34,0x2A54A8,0x2A54A8,fur=0xC03A5A),[original_fourth(0xA82C50,0xD04C70),tail(0xC03A5A,4,2)],eye=0xE8C030,mark=eyeline(0xC03A5A),scale=1.05)
 who('VegetaMini','Vegeta (Mini)',plate(0x3A5A9A,0xF2F2EE,0xE8B936,0xF2F2EE,0xF2F2EE,pads=False,flaps=False),[V(BLACK)],scale=.64)
-who('VegetaSSJ3','Vegeta (Super Saiyan 3)',plate(0x3A5A9A,0xF2F2EE,0xE8B936,0xF2F2EE,0xF2F2EE,pads=False,flaps=False),[hairdo(mane(7,False),GOLD,GOLD_TIP)],eye=0x2FA8A0,brow=0xE8B884)
+who('VegetaSSJ3','Vegeta (Super Saiyan 3)',plate(0x3A5A9A,0xF2F2EE,0xE8B936,0xF2F2EE,0xF2F2EE,pads=False,flaps=False),[hairdo(third(1.1,False),GOLD,GOLD_TIP)],eye=0x2FA8A0,brow=0xE8B884)
 who('Glorio','Glorio',coat(0x3A3A5A,0xE8E0C8,0x2A2A34,0x8A5A2C),[hairdo(M.short_hair(),0x5A3A6A),ears(0xE8B8A0,3)],skin=0xE8B8A0,scale=.98)
 who('Panzy','Panzy',coat(0xE8A030,0xF2F2EE,0x6A4A9A,0x8A5A2C),[bob(0xE070A0,5),ears(0xF0C0B0,3),buns(0xE070A0,3.6,-6,2)],skin=0xF0C0B0,scale=.62,calm=True)
 MJ=lambda c:lambda f,p:f.part(p[0],(0,-7.5,.5),(-.5,0,0),[f.box(-1.5,-3,-1.5,3,4,3,c),f.box(-1,-6,-1,2,3,2,c),f.box(-.5,-8,-.5,1,2,1,c)])

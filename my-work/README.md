@@ -12,7 +12,7 @@ This is an unofficial fan project, not made or approved by JinGames, Mojang or t
 | [west-city](west-city) | West City with Capsule Corp: 473,777 blocks, with rooms, a gravity room, healing tanks and a tube road |
 | [beerus-planet](beerus-planet) | Beerus's planet: 1,349,456 blocks |
 | [other-worlds](other-worlds) | Settings for Namek, Otherworld, Vegeta, the Null Realm and the Time Chamber |
-| [characters](characters) | 124 new characters: shapes, pictures, and the scripts that draw them |
+| [characters](characters) | 121 new characters: shapes, pictures, and the scripts that draw them |
 | [stories](stories) | The texts of eight new sagas |
 | [training-items](training-items) | Pictures and texts for Whis's training |
 | [code-java](code-java) | Ki clashes, controller, map, fusion, menu pages, the straight gun, filming |
@@ -52,4 +52,4 @@ The ready Bedrock world is about 26 GB, which is too big for GitHub. [tools/bedr
 
 ## The characters
 
-`characters/pictures` has the pictures and `models.json` the shapes that belong to them: boxes with a position, a size and a place on the picture. The movements are missing, because those come from the original mod. Another 30 characters stay private, because their hair or body is built on a model of the original.
+`characters/pictures` has the pictures and `models.json` the shapes that belong to them: boxes with a position, a size and a place on the picture. The movements are missing, because those come from the original mod. Another 33 characters stay private, because their hair or body is built on a model of the original.
