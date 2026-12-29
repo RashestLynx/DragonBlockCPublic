@@ -88,7 +88,7 @@ for d,l in {'ki-clash':'Clash ClashCamera CameraMixin ClashTest','map-and-worlds
 # ---- tools ----
 for n in('ToBedrock.java','bedrock_table.py','bedrock_check.py','bedrock_world.py','bedrock_finish.py','bds.py','ldb.py','world_server.py','gt.sh','snap.sh','preview_building.py','extract_extra.py'): put(P+'tools/'+n,'tools/bedrock-world' if n[-3:]!='.sh' and n not in('preview_building.py','extract_extra.py') else 'tools/port')
 for n in('build.py','faces.py','looks.py','arms.py','pack_icon.py','src/pack_icon.png','test/check.py','test/draw.py','test/fake.mjs','test/server.py','test/server/driver.js','test/server/ui.js'): put('dbc-bedrock/'+n,'tools/bedrock-add-on')
-for n in('edit','howto','howto_tall','padframes','sfx','sheet','shorts','thumb','thumb-v1','thumb-v2','thumb-old','own','own_parade','own_people','own_tall','places_tall','gravity_tall'): put('showcase/%s.py'%n,'tools/videos')
+for n in('edit','howto','howto_tall','padframes','sfx','sheet','shorts','thumb','thumb-v1','thumb-v2','thumb-old','own','own_parade','own_people','own_tall','places_tall','gravity_tall','people_tall'): put('showcase/%s.py'%n,'tools/videos')
 for n in('film','filmhidden','filmqueue','film_when_closed','parthidden'): put('helper-scripts/%s.sh'%n,'tools/videos')
 put('helper-scripts/hidden.py','tools/videos'); put('showcase/howto/Titles.md','tools/videos'); put('showcase/shorts-new.md','tools/videos')
 for n in('make_guides','pictures','origin','origin_list','make_public'): put('guides/%s.py'%n,'tools/guides')
