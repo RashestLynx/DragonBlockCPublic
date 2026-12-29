@@ -1,0 +1,205 @@
+{
+ "walkers": {
+  "TownClerk": "TownClerk",
+  "TownLady": "TownLady",
+  "TownStudent": "TownStudent",
+  "TownWorker": "TownWorker",
+  "TownOfficer": "TownOfficer",
+  "TownPunk": "TownPunk",
+  "TownReporter": "TownReporter",
+  "TownGrandpa": "TownGrandpa",
+  "TownGrandma": "TownGrandma",
+  "TownBoy": "TownBoy",
+  "TownGirl": "TownGirl",
+  "TownDog": "TownDog",
+  "TownCat": "TownCat",
+  "TownBear": "TownBear",
+  "TownPig": "TownPig",
+  "TownRabbit": "TownRabbit",
+  "TownChef": "TownChef",
+  "TownNurse": "TownNurse",
+  "TownTourist": "TownTourist",
+  "TownJogger": "TownJogger",
+  "TownMechanic": "TownMechanic",
+  "TownSinger": "TownSinger",
+  "TownFarmer": "TownFarmer",
+  "TownWaiter": "TownWaiter",
+  "TownFan": "TownFan",
+  "TownGuard": "TownGuard",
+  "TownDoctor": "TownDoctor",
+  "TownMonk": "TownMonk",
+  "TownPilot": "TownPilot",
+  "TownBoss": "TownBoss",
+  "TownPainter": "TownPainter",
+  "TownFox": "TownFox",
+  "TownTiger": "TownTiger",
+  "TownMouse": "TownMouse",
+  "TownWolf": "TownWolf",
+  "TownFrog": "TownFrog",
+  "TownElephant": "TownElephant",
+  "TownDuck": "TownDuck",
+  "TownDino": "TownDino",
+  "TownSheep": "TownSheep",
+  "TownMonkey": "TownMonkey",
+  "TownPanda": "TownPanda",
+  "TownLion": "TownLion",
+  "TownClerkB": "TownClerk",
+  "TownClerkC": "TownClerk",
+  "TownLadyB": "TownLady",
+  "TownLadyC": "TownLady",
+  "TownLadyD": "TownLady",
+  "TownStudentB": "TownStudent",
+  "TownStudentC": "TownStudent",
+  "TownWorkerB": "TownWorker",
+  "TownOfficerB": "TownOfficer",
+  "TownPunkB": "TownPunk",
+  "TownPunkC": "TownPunk",
+  "TownGrandpaB": "TownGrandpa",
+  "TownGrandmaB": "TownGrandma",
+  "TownBoyB": "TownBoy",
+  "TownBoyC": "TownBoy",
+  "TownGirlB": "TownGirl",
+  "TownGirlC": "TownGirl",
+  "TownDogB": "TownDog",
+  "TownDogC": "TownDog",
+  "TownCatB": "TownCat",
+  "TownCatC": "TownCat",
+  "TownBearB": "TownBear",
+  "TownPigB": "TownPig",
+  "TownRabbitB": "TownRabbit"
+ },
+ "homes": {
+  "Bulma": {
+   "at": [
+    "west_city",
+    243,
+    0,
+    207
+   ],
+   "jobs": [
+    {
+     "bring": [
+      "minecraft:iron_ingot"
+     ],
+     "n": 8,
+     "share": 1.0,
+     "give": "dbcport:dragon_radar",
+     "much": 1,
+     "once": true
+    },
+    {
+     "bring": [
+      "minecraft:redstone"
+     ],
+     "n": 16,
+     "share": 1.0,
+     "give": "",
+     "much": 0,
+     "once": false
+    }
+   ]
+  },
+  "DrBrief": {
+   "at": [
+    "west_city",
+    192,
+    0,
+    231
+   ],
+   "jobs": [
+    {
+     "bring": [],
+     "n": 1,
+     "share": 1.5,
+     "give": "dbcport:senzu_bean",
+     "much": 1,
+     "once": false
+    },
+    {
+     "bring": [
+      "minecraft:cod"
+     ],
+     "n": 5,
+     "share": 1.0,
+     "give": "",
+     "much": 0,
+     "once": false
+    }
+   ]
+  },
+  "ChiChi": {
+   "at": [
+    "goku_house",
+    17,
+    1,
+    21
+   ],
+   "jobs": [
+    {
+     "bring": [
+      "minecraft:cooked_beef",
+      "minecraft:cooked_porkchop",
+      "minecraft:cooked_mutton",
+      "minecraft:cooked_chicken",
+      "minecraft:cooked_rabbit",
+      "minecraft:cooked_cod",
+      "minecraft:cooked_salmon"
+     ],
+     "n": 12,
+     "share": 1.0,
+     "give": "minecraft:golden_carrot",
+     "much": 4,
+     "once": false
+    },
+    {
+     "bring": [
+      "minecraft:oak_log",
+      "minecraft:spruce_log",
+      "minecraft:birch_log",
+      "minecraft:jungle_log",
+      "minecraft:acacia_log",
+      "minecraft:dark_oak_log",
+      "minecraft:mangrove_log",
+      "minecraft:cherry_log",
+      "minecraft:pale_oak_log"
+     ],
+     "n": 16,
+     "share": 1.0,
+     "give": "minecraft:pumpkin_pie",
+     "much": 3,
+     "once": false
+    }
+   ]
+  },
+  "OxKing": {
+   "at": [
+    "goku_house",
+    8,
+    1,
+    20
+   ],
+   "jobs": [
+    {
+     "bring": [
+      "minecraft:potato"
+     ],
+     "n": 16,
+     "share": 1.0,
+     "give": "minecraft:emerald",
+     "much": 3,
+     "once": false
+    },
+    {
+     "bring": [
+      "minecraft:cobblestone"
+     ],
+     "n": 32,
+     "share": 1.0,
+     "give": "minecraft:emerald",
+     "much": 3,
+     "once": false
+    }
+   ]
+  }
+ }
+}

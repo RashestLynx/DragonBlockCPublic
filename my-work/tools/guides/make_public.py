@@ -56,7 +56,7 @@ for d in('dimension','dimension_type','worldgen/biome','worldgen/material_rule',
     for f in glob.glob(R+'data/dbcport/%s/*.json'%d):
         if not re.search('dragon_world|beerus',f): put(f,'other-worlds/'+d)
 # ---- characters: those whose shape and picture are wholly drawn by us; without the movements, which are the mod's ----
-sys.path.insert(0,P+'tools'); import superhero_models as M, sparking_models as S, manga_models as G
+sys.path.insert(0,P+'tools'); import superhero_models as M, sparking_models as S, manga_models as G, town_models as W
 m=rd(A+'fighters/models.json'); S.SRC.update(m); mv=M.moves(m); own=[]; left=[]
 for q,t,go in S.LIST: f=go(mv); (left if q in S.THEIRS else own).append((q,t,f.tex))
 own+=[(q,q,m[q]['tex']) for q in m if m[q]['tex'].startswith('sh_') and q not in('Dinodroid','GokuUI')]; left+=[('Dinodroid','Dinodroid',''),('GokuUI','Goku, Ultra Instinct','')]
@@ -67,8 +67,8 @@ for q,t,x in own:
         for k in('walk','hit','idle'): p.pop(k,None)
     put(A+'textures/entity/npc/%s.png'%x,'characters/pictures')
 json.dump(models,open(O+'/characters/models.json','w',encoding='utf8',newline='\n'),ensure_ascii=False,separators=(',',':'))
-for n in('superhero_models','sparking_models','manga_models','make_superhero','make_sparking','make_manga','make_missing','sheet','preview_npc'): put(P+'tools/%s.py'%n,'characters')
-put('guides/work/characters.png','characters'); print(len(own),'characters shared, held back:',[q for q,_,_ in left])
+for n in('superhero_models','sparking_models','manga_models','town_models','make_town','make_superhero','make_sparking','make_manga','make_missing','sheet','preview_npc'): put(P+'tools/%s.py'%n,'characters')
+put('guides/work/characters.png','characters'); put('showcase/pictures/West City people.png','characters'); put(R+'dbcport/town.json','characters'); print(len(own),'characters shared, held back:',[q for q,_,_ in left])
 # ---- stories: only texts of ours ----
 import origin; H,T,X=origin.theirs(); L=rd(A+'lang/en_us.json'); st=rd(R+'dbcport/story.json'); os.makedirs(O+'/stories',exist_ok=True); w=['# Our own stories\n','Written by us for the new sagas. The stories of the original mod are not here.\n']; cut=0
 for s in st:

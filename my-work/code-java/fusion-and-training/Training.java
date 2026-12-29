@@ -87,7 +87,7 @@ public final class Training {
 	private static void add(ServerPlayer p, int n) {
 		int[] f = FREE.get(p.getUUID()); if (f == null) { story(p, n); return; }
 		Lesson t = pick(f[0]); f[1] = Math.max(0, f[1] + n); if (f[1] < t.need) { if (!t.kind.equals("road") && !t.kind.equals("weights") && !t.kind.equals("lap") && !t.kind.equals("g_laps") || f[1] % 10 == 0) p.sendOverlayMessage(Component.translatable("dbcport.lesson", t.name, f[1], t.need)); return; }
-		int won = reward(p, t); stop(p); PlayerData d = DbcPort.get(p).copy(); d.tp = (int) Math.min(Formulas.MAX_TP, (long) d.tp + won); DbcPort.set(p, d); DbcPort.sound(p, "powerup", 0.6F); p.sendSystemMessage(Component.translatable(room(t) ? "dbcport.room_done" : "dbcport.lesson_done", won));
+		int won = reward(p, t); if (room(t)) Town.round(p); stop(p); PlayerData d = DbcPort.get(p).copy(); d.tp = (int) Math.min(Formulas.MAX_TP, (long) d.tp + won); DbcPort.set(p, d); DbcPort.sound(p, "powerup", 0.6F); p.sendSystemMessage(Component.translatable(room(t) ? "dbcport.room_done" : "dbcport.lesson_done", won));
 	}
 	private static void story(ServerPlayer p, int n) { Story.count(p, Story.open(p, "train"), n); }
 	static void start(ServerPlayer p, Story.Mission m) {

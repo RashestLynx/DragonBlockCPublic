@@ -12,7 +12,7 @@ def cp(a,b):
     if a not in _src:
         with open(a,'rb') as f: _src[a]=f.read()
     MEM[b]=_src[a]
-L=rd(A+'lang/en_us.json'); lang=[]; VERSION=[0,10,3]; ENGINE=[1,26,70]
+L=rd(A+'lang/en_us.json'); lang=[]; VERSION=[0,10,4]; ENGINE=[1,26,70]
 uid=lambda n:str(uuid.uuid5(uuid.NAMESPACE_URL,'dbc-private-port/'+n))
 r4=lambda v:round(v+0.0,4)
 deg=lambda a:[r4(math.degrees(x)) for x in a]
@@ -522,7 +522,8 @@ import hashlib
 def piece_id(root,q,home,a): return hashlib.md5((q+repr([home[0],home[2],*a])).encode()+MEM[root+'/structures/dbc/%s.mcstructure'%q]).hexdigest()[:7]
 ids_=[piece_id(BP,q,HOME[n],a) for q,n,a,s in pieces]; assert len(set(ids_))==len(ids_)
 old06=json.load(open('old06.json'))   # version 0.6.0 remembered the places in its list instead
-w(BP+'/scripts/data.js','export const PIECE_IDS='+json.dumps(ids_,separators=(',',':'))+';\nexport const OLD06='+json.dumps([i if i in set(ids_) else 0 for i in old06],separators=(',',':'))+';\nexport const SUPER='+json.dumps(SUP,separators=(',',':'))+';\nexport const WIDE='+json.dumps(WIDE,separators=(',',':'))+';\nexport const TALL='+json.dumps(TALL,separators=(',',':'))+';\nexport const STORY='+json.dumps(story,ensure_ascii=False,separators=(',',':'))+';\nexport const NPC='+json.dumps({ids[n]:t('dbcport.npc.'+n) or n for n in ids},ensure_ascii=False,separators=(',',':'))+';\nexport const PIECES='+json.dumps(pieces,separators=(',',':'))+';\nexport const PLACES='+json.dumps(info,separators=(',',':'))+';\nexport const STYLES='+str(len(STY))+';\nexport const TEXT='+json.dumps({k[8:]:v for k,v in L.items() if k.startswith('dbcport.') and not k.startswith(('dbcport.m.','dbcport.npc.'))},ensure_ascii=False,separators=(',',':'))+';\nexport const ITEMS='+json.dumps(sorted(own))+';\nexport const TREES='+json.dumps(TREES,separators=(',',':'))+';\nexport const HAIR='+json.dumps(list(HC))+';\nexport const SENZU="dbc:%s";\n'%SENZU)
+TOWN=rd(J+'/dbcport/town.json'); mine_=lambda x:x.replace('dbcport:','dbc:'); tw={'walkers':{ids[k]:v for k,v in TOWN['walkers'].items()},'homes':{ids[k]:{'key':k,'at':h['at'],'jobs':[{**j,'bring':[mine_(x) for x in j['bring']],'give':mine_(j['give'])} for j in h['jobs']]} for k,h in TOWN['homes'].items()}}
+w(BP+'/scripts/data.js','export const TOWN='+json.dumps(tw,separators=(',',':'))+';\nexport const PIECE_IDS='+json.dumps(ids_,separators=(',',':'))+';\nexport const OLD06='+json.dumps([i if i in set(ids_) else 0 for i in old06],separators=(',',':'))+';\nexport const SUPER='+json.dumps(SUP,separators=(',',':'))+';\nexport const WIDE='+json.dumps(WIDE,separators=(',',':'))+';\nexport const TALL='+json.dumps(TALL,separators=(',',':'))+';\nexport const STORY='+json.dumps(story,ensure_ascii=False,separators=(',',':'))+';\nexport const NPC='+json.dumps({ids[n]:t('dbcport.npc.'+n) or n for n in ids},ensure_ascii=False,separators=(',',':'))+';\nexport const PIECES='+json.dumps(pieces,separators=(',',':'))+';\nexport const PLACES='+json.dumps(info,separators=(',',':'))+';\nexport const STYLES='+str(len(STY))+';\nexport const TEXT='+json.dumps({k[8:]:v for k,v in L.items() if k.startswith('dbcport.') and not k.startswith(('dbcport.m.','dbcport.npc.'))},ensure_ascii=False,separators=(',',':'))+';\nexport const ITEMS='+json.dumps(sorted(own))+';\nexport const TREES='+json.dumps(TREES,separators=(',',':'))+';\nexport const HAIR='+json.dumps(list(HC))+';\nexport const SENZU="dbc:%s";\n'%SENZU)
 for f in('main.js','rules.js'): cp(HERE+'/src/'+f,BP+'/scripts/'+f)
 import hashlib
 old=json.load(open(OUT+'/files.json')) if os.path.exists(OUT+'/files.json') else {}

@@ -12,7 +12,7 @@ This is an unofficial fan project, not made or approved by JinGames, Mojang or t
 | [west-city](west-city) | West City with Capsule Corp: 473,777 blocks, with rooms, a gravity room, healing tanks and a tube road |
 | [beerus-planet](beerus-planet) | Beerus's planet: 1,349,456 blocks |
 | [other-worlds](other-worlds) | Settings for Namek, Otherworld, Vegeta, the Null Realm and the Time Chamber |
-| [characters](characters) | 122 new characters: shapes, pictures, and the scripts that draw them |
+| [characters](characters) | 189 new characters: shapes, pictures, and the scripts that draw them |
 | [stories](stories) | The texts of eight new sagas |
 | [training-items](training-items) | Pictures and texts for Whis's training, and the training drone of the gravity room |
 | [code-java](code-java) | Ki clashes, controller, map, fusion, menu pages, the straight gun, filming |
@@ -23,6 +23,10 @@ This is an unofficial fan project, not made or approved by JinGames, Mojang or t
 ![West City](west-city/pictures/city-1-from-above.png)
 
 ![Some of the characters](characters/characters.png)
+
+![The people of West City](characters/West%20City%20people.png)
+
+Sixty-seven townspeople who walk the streets of West City, from office workers to frog men.
 
 ## Put West City or Beerus's planet into your own world
 
