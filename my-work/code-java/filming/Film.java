@@ -58,10 +58,10 @@ final class Film {
 	static void run(ClientGameTestContext c, String part) {
 		c.runOnClient(m -> { m.options.renderDistance().set(14); m.options.fov().set(60); m.options.bobView().set(false);
 			m.getSoundManager().addListener((s, e, range, open) -> { if (scene == null) return; double d = s.isRelative() || m.player == null ? 0 : m.player.position().distanceTo(new Vec3(s.getX(), s.getY(), s.getZ())); SOUNDS.append(scene).append('\t').append(tick).append('\t').append(s.getSound().getLocation()).append('\t').append(s.getVolume() * Math.max(0, 1 - d / 32)).append('\t').append(s.getPitch()).append('\n'); }); });
-		try (TestSingleplayerContext w = c.worldBuilder().setUseConsistentSettings(false).adjustSettings(o -> o.setSeed("kakarot")).create()) {
+		try (TestSingleplayerContext w = c.worldBuilder().setUseConsistentSettings(false).adjustSettings(o -> { o.setSeed("kakarot"); if (part.equals("film12")) o.setWorldType(java.util.stream.Stream.concat(o.getNormalPresetList().stream(), o.getAltPresetList().stream()).filter(t -> t.preset() != null && t.preset().unwrapKey().orElseThrow().identifier().toString().equals("dbcport:dragon_world")).findFirst().orElseThrow()); }).create()) {
 			TestServerContext s = w.getServer(); for (String q : new String[] {"time set 3000", "gamerule minecraft:advance_time false", "gamerule minecraft:advance_weather false", "gamerule minecraft:spawn_mobs false", "gamemode creative @p"}) s.runCommand(q); c.waitTicks(40);
 			java.util.Map<String, BlockPos> m = s.computeOnServer(q -> dbcport.Places.of(q));
-			if (part.equals("film1")) stage(c, s, m.get("cell_arena")); else if (part.equals("film2")) places(c, s, m); else if (part.equals("film6")) planet(c, s); else if (part.equals("film10")) lessons(c, s); else { floor(c, s, m.get("cell_arena")); if (part.equals("film3")) heroes(c, s); else if (part.equals("film4")) monsters(c, s); else if (part.equals("film5")) supers(c, s); else if (part.equals("film8")) attacks(c, s); else if (part.equals("film9")) howto(c, s); else if (part.equals("film11")) games(c, s); else pad(c, s); }
+			if (part.equals("film12")) own(c, s); else if (part.equals("film1")) stage(c, s, m.get("cell_arena")); else if (part.equals("film2")) places(c, s, m); else if (part.equals("film6")) planet(c, s); else if (part.equals("film10")) lessons(c, s); else { floor(c, s, m.get("cell_arena")); if (part.equals("film3")) heroes(c, s); else if (part.equals("film4")) monsters(c, s); else if (part.equals("film5")) supers(c, s); else if (part.equals("film8")) attacks(c, s); else if (part.equals("film9")) howto(c, s); else if (part.equals("film11")) games(c, s); else pad(c, s); }
 			Files.createDirectories(OUT); Files.writeString(OUT.resolve("sounds-" + part + ".tsv"), SOUNDS); System.out.println("[DBC-TEST] NEW PART PASSED");
 		} catch (java.io.IOException e) { throw new RuntimeException(e); }
 	}
@@ -217,6 +217,25 @@ final class Film {
 		s.runCommand("execute in dbcport:beerus_planet run tp @p 0 178 20"); view(c, CameraType.FIRST_PERSON); for (int i = 0; i < 60 && !c.computeOnClient(m -> { for (int x = -9; x <= 9; x++) for (int z = -9; z <= 9; z++) if (!m.level.getChunkSource().hasChunk(x, z)) return false; return true; }); i++) { c.waitTicks(20); try { Thread.sleep(200); } catch (InterruptedException e) { throw new RuntimeException(e); } }
 		Vec3 mid = new Vec3(0, 175, 0); far(c, "bp0", orbit(mid, 285, 60, 25, 0.35), still(mid.add(0, 5, 0)), 80); far(c, "bp1", orbit(new Vec3(0, 200, -20), 120, 25, -40, 0.5), still(new Vec3(0, 205, -20)), 70); far(c, "bp2", glide(new Vec3(200, 10, 200), new Vec3(190, 90, 215), 70), still(new Vec3(0, 95, 0)), 70); far(c, "bp3", glide(new Vec3(35, 142, 75), new Vec3(-10, 155, 55), 66), still(new Vec3(0, 172, -20)), 66);
 		Vec3 whis = s.computeOnServer(m -> { var l = player(m).level().getEntitiesOfClass(Fighter.class, player(m).getBoundingBox().inflate(120), f -> f.kind().equals("whismaster")); return l.isEmpty() ? null : l.getFirst().position(); }); System.out.println("[DBC-TEST] film whis " + whis); if (whis != null) { s.runCommand("gamemode survival @p"); s.runCommand("execute as @p at @s run tp @s " + whis.x + " " + whis.y + " " + (whis.z + 3)); c.waitTicks(20); c.getInput().lookAt(180F, 0F); far(c, "bp4", orbit(whis.add(0, 1, 1.5), 6.5, 0.8, 60, 0.6), still(whis.add(0, 1.3, 1.5)), 60); }
+	}
+	/** Everything the user may share: the drawn world, West City and Beerus's planet, with nothing of the original in the picture. */
+	private static void own(ClientGameTestContext c, TestServerContext s) {
+		s.runCommand("gamemode spectator @p"); hud(c, false); c.runOnClient(m -> { m.options.renderDistance().set(24); m.options.simulationDistance().set(5); m.options.broadcastOptions(); });
+		Vec3 city = new Vec3(-15831, 68, -4331);
+		if (want("ct0") || want("ct1") || want("ct2") || want("ct3") || want("ct4")) {
+			go(c, s, city.add(231, 150, 231), 11); Vec3 dome = city.add(231, 14, 225);
+			far(c, "ct0", orbit(city.add(231, 20, 231), 290, 110, 20, 0.35), still(city.add(231, 10, 231)), 84); far(c, "ct1", orbit(dome, 92, 34, -35, 0.8), still(dome), 84);
+			far(c, "ct2", glide(city.add(353.5, 6, 300), city.add(353.5, 6, 120), 84), t -> city.add(353.5, 9, 280 - t * 2.2 - 60), 80); far(c, "ct3", glide(city.add(231.5, 12, 310), city.add(231.5, 7, 266), 80), still(city.add(231.5, 14, 240)), 76); far(c, "ct4", glide(city.add(240, 9.6, 231.5), city.add(224, 9.6, 231.5), 60), still(city.add(190, 8.6, 231.5)), 56);
+		}
+		// Five kinds of land out of the drawing
+		int[][] land = {{-12500, 4250}, {-1250, -13500}, {9000, -7500}, {12500, 2250}, {-9750, 12500}};
+		for (int i = 0; i < land.length; i++) { if (!want("ld" + i)) continue; int x = land[i][0], z = land[i][1]; go(c, s, new Vec3(x, 200, z), 9); int y = s.computeOnServer(m -> { int h = 0; for (int a = -90; a <= 90; a += 6) for (int b = -90; b <= 90; b += 6) h = Math.max(h, player(m).level().getHeight(Heightmap.Types.MOTION_BLOCKING, x + a, z + b)); return h; }); far(c, "ld" + i, glide(new Vec3(x - 45, y + 26, z + 60), new Vec3(x + 25, y + 18, z + 10), 70), still(new Vec3(x + 80, y - 22, z - 110)), 66); }
+		if (want("bp0") || want("bp1") || want("bp2") || want("bp3")) { s.runOnServer(m -> DbcPort.set(player(m), DbcPort.get(player(m)).copy())); planet(c, s); }
+	}
+	/** Puts the player there and waits until the land for that many chunks around has been made and drawn. */
+	private static void go(ClientGameTestContext c, TestServerContext s, Vec3 v, int r) {
+		s.runCommand("tp @p " + v.x + " " + v.y + " " + v.z); view(c, CameraType.FIRST_PERSON);
+		for (int i = 0; i < 120 && !c.computeOnClient(m -> { int a = (int) v.x >> 4, b = (int) v.z >> 4; for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) if (!m.level.getChunkSource().hasChunk(a + x, b + z)) return false; return true; }); i++) { c.waitTicks(20); try { Thread.sleep(200); } catch (InterruptedException e) { throw new RuntimeException(e); } } c.waitTicks(60);
 	}
 	private static void far(ClientGameTestContext c, String name, DoubleFunction<Vec3> pos, DoubleFunction<Vec3> at, int ticks) {
 		if (!want(name)) return; settle(c, pos, at, 20); for (int i = 0; i < 40 && !c.computeOnClient(m -> m.levelRenderer.hasRenderedAllSections()); i++) { c.waitTicks(10); try { Thread.sleep(300); } catch (InterruptedException e) { throw new RuntimeException(e); } } shoot(c, name, 0, ticks, pos, at);

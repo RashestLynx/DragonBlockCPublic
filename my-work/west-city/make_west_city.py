@@ -345,7 +345,7 @@ for t in(-3,-2,-1,0,3,4):
 P_(0,8,-6,'potted_fern'); box(cx-2,8,cz-2,cx+2,8,cz+2,'red_carpet')
 # top floor: the garden under glass
 for x,z,k in((14,-12,'oak'),(-14,-14,'cherry'),(18,8,'palm'),(-19,3,'birch'),(3,-21,'oak'),(-10,20,'cherry')): tree(cx+x,cz+z,k,16)
-disc(cx+4,15,cz-5,5,'water'); disc(cx+4,14,cz-5,5,'sand'); 
+disc(cx+4,15,cz-5,5,'water'); disc(cx+4,14,cz-5,5,'smooth_sandstone')   # not sand: it would fall into the hall and the pond after it
 for i in range(70):
     a,d=rnd.random()*6.3,rnd.uniform(4,24); x,z=round(math.cos(a)*d),round(math.sin(a)*d)
     if C.get((cx+x,15,cz+z))==M+'grass_block' and (cx+x,16,cz+z) not in C: P_(x,16,z,rnd.choice(['poppy','dandelion','blue_orchid','allium','pink_tulip','orange_tulip','short_grass','fern']))

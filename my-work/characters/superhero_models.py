@@ -208,15 +208,16 @@ def piccolo(name,mv,orange=False,scale=1.0,size=(.6,1.8)):
     return f
 
 def gohan(name,mv,beast):
-    f=Fig(name,seed=5,H=192 if beast else 128); S=SKIN; H=0xB6B8CA if beast else 0x1C1C22; DS=0xC99A6E
+    import sparking_models as K
+    f=Fig(name,seed=5,H=512); S=SKIN; H=0xB6B8CA if beast else 0x1C1C22; DS=0xC99A6E
     def bf(q): q.put(2.5,0,3,2.5,S,False); q.put(3,2.5,2,1.5,S,False); q.put(0,9,8,2,SASH); q.put(3.75,.5,.5,2.5,DS)
     belt=lambda q:q.put(0,9,q.w,2,SASH)
     def arm(q): q.put(0,0,4,2,GI,False); q.put(0,7,4,3,0x24242C,False)
     p=human(f,mv,S,{'f':lambda q:face(q,S,0xE0201C if beast else 0x141414,brow=0x6E7086 if beast else 0x1A1A1E)},{'f':bf,'l':belt,'r':belt,'b':belt},{'*':arm,'u':lambda q:q.put(0,0,4,4,GI,False)},{'*':rows((8.5,3.5,0x9A7438),(8.5,.5,0x6E5226))},base={'body':GI,'leg':GI})
-    f.part(p[0],(0,0,0),(0,0,0),[f.box(-4,-8,-4,8,2,8,H,grow=.12),f.box(-4,-6,1,8,5,3,H,grow=.12)]); wear(f,p[0],beast_hair() if beast else gohan_hair(),H,0xE8E9F4 if beast else None)
+    f.part(p[0],(0,0,0),(0,0,0),[f.box(-4,-8,-4,8,2,8,H,grow=.12),f.box(-4,-6,1,8,5,3,H,grow=.12)]); wear(f,p[0],K.gohan_beast() if beast else K.gohan_grown(),H,0xE8E9F4 if beast else None)
     f.part(p[1],(2.5,10.5,-3.1),(0,0,-.12),[f.box(-1,0,0,2,5,1,SASH)])
     for g in p[4:]: f.part(g,(0,0,0),(0,0,0),[f.box(-2,0,-2,4,9,4,GI,grow=.35)])
-    return f
+    return K.trim_(f)
 
 def saiyaman(n,mv,ssj=False):
     f=Fig('SaiyamanX%d'%n+('SSJ' if ssj else ''),seed=10+n,scale=.95,size=(.6,1.75)); LT,DK=0xDCE1EA,0x565A64; T,Q=(LT,DK) if n==1 else (DK,LT); GO=0xE8B936; RD=0xCC2E32

@@ -48,7 +48,7 @@ put(R+'dbcport/world/map.gz','map'); put('guides/work/map.png','map'); put(P+'to
 for n in('offset','factor','jaggedness'): put(R+'data/dbcport/worldgen/density_function/dragon_world/%s.json'%n,'map/density_function')
 put(R+'data/minecraft/tags/worldgen/world_preset/normal.json','map')
 # ---- buildings ----
-put(R+'dbcport/west_city.gz','west-city'); put(P+'tools/make_west_city.py','west-city'); put(P+'tools/view_blocks.py','west-city'); put(P+'tools/walk_city.py','west-city'); put('guides/work/city-*.png','west-city/pictures')
+put(R+'dbcport/west_city.gz','west-city'); put(P+'tools/make_west_city.py','west-city'); put(P+'tools/view_blocks.py','west-city'); put(P+'tools/walk_city.py','west-city'); put(P+'tools/check_water.py','west-city'); put('guides/work/city-*.png','west-city/pictures')
 pal,B=read(R+'dbcport/west_city.gz'); n=schem(pal,B['west_city'],O+'/west-city/west-city.schem'); assert n<=len(B['west_city'])
 pal,B=read(R+'dbcport/buildings.gz'); put(P+'tools/make_beerus.py','beerus-planet'); write(pal,'beerus_planet',B['beerus_planet'],O+'/beerus-planet/beerus_planet.gz'); schem(pal,B['beerus_planet'],O+'/beerus-planet/beerus-planet.schem'); put('../pictures/beerus-planet.png','beerus-planet')
 for d in('dimension','dimension_type','worldgen/biome'): put(R+'data/dbcport/%s/beerus_planet.json'%d,'beerus-planet/'+d)

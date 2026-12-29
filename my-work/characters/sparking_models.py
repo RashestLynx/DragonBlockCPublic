@@ -83,6 +83,63 @@ def third_vegeta():
     for s,a in((-1,1.0),(1,.94)): l+=[big((s*3,-6,-1.8),-.06,s*.6,5,13*a,(-.35,-s*.42)),big((s*3.2,-4.6,-.4),-.3,s*.92,5,11.5*a,(-.3,-s*.4)),big((s*2.8,-5,1.8),-.68,s*.5,5,14*a,(-.25,-s*.2)),
         big((s*2.6,-3,2.4),-1.02,s*.62,5,11.5*a,(-.15,-s*.1)),big((s*2.2,-1.6,2.8),-1.55,s*.4,4,7.5*a,(-.1,0))]
     return l+[big((.2,-4,3),-.98,.04,6,14,(-.2,0)),big((0,-1.8,3),-1.5,0,5,9,(-.15,0)),big((-1,-.6,2.8),-2.05,-.08,4,5,(-.1,0)),big((1.1,-.6,2.8),-2.0,.1,4,4.6,(-.1,0))]
+def small(at,rx,rz,w,length,bend=(0,0),n=4): return sweep(at,rx,rz,w,length,bend,n,.7,.7,1.05)
+def fringe(k=1.0):
+    """small pointed locks that hang on the brow, as after the haircut in the Room of Spirit and Time"""
+    return [small((x,-7.7,-3.6),2.3,rz,w,l*k,(.72,b)) for x,rz,w,l,b in((-2.8,-.05,2,3.6,.05),(-1.5,.1,3,5.2,-.3),(.3,-.12,2,3.6,.1),(1.6,-.2,3,4.8,.2),(2.8,.05,2,3.2,-.05))]
+def gohan_cut(gold=False):
+    """Gohan's hair after his father cut it, after the anime: a close round cap; one big lock on the crown curls up and over to his right, two broad leaves lie to the right below it, on the left only small tufts; a point in the middle of the brow with a small one on each side; nothing hanging beside the face (the user's wish), short behind. gold: as a Super Saiyan the same cut stands up a little more, has more leaves and a parted brow"""
+    big=lambda at,rx,rz,w,l,b=(0,0):sweep(at,rx,rz,w,l,b,7,.65,.5,1.25)
+    l=[{'at':[0,0,0],'rot':[0,0,0],'boxes':[(-4,-8,-4,8,1,8,.35,.15),(-4,-9,-3,8,1,6,.35,.2),(-3,-9,-4,6,1,8,.35,.2),(-3,-10,-3,6,1,6,.3,.3),(-4,-8,-1,8,5,4,.45,.15),(-3,-8,1,6,5,3,.55,.15),(-4,-7,-2,8,2,1,.35,.1),(-3,-3,3,6,1,1,.3,.1)],'kids':[]}]
+    if gold:
+        gb=lambda at,rx,rz,w,l,b=(0,0):sweep(at,rx,rz,w,l,b,8,.65,.4,1.1)
+        l+=[gb((-1.1,-9,-1.4),.04,0,5,8.4,(0,-.75)),gb((-2.5,-8.7,-1.4),.04,-.7,5,8,(0,-.75)),gb((-3.1,-7.6,-.8),0,-1.2,4,6.6,(0,-.65)),gb((-3.3,-6.6,.2),-.1,-1.65,3,4.8,(0,-.45)),
+            gb((1.2,-9,-.6),-.05,.2,3,5,(0,-.1)),gb((2.4,-8.8,-.4),-.05,.62,3,5,(0,.1)),gb((3.1,-8,.2),-.05,1.05,3,4.6,(0,.2)),gb((3.5,-6.9,.8),-.1,1.5,2,3.4,(0,.25)),
+            gb((-1.4,-8.8,1.2),-.3,-.35,4,7,(-.15,-.5)),gb((1.2,-8.6,1.4),-.45,.3,4,5.4,(-.15,0)),gb((-.2,-7.8,2.6),-.95,-.05,4,4.6,(-.2,0))]
+        return l+[small((-.4,-7.9,-4),2.75,.42,2,4.6,(.2,-.75),6),small((.4,-7.9,-4.1),2.75,-.42,2,4.4,(.2,.75),6),small((-2.4,-7.7,-3.9),2.6,.2,2,2.8,(.45,-.2)),small((2.5,-7.7,-3.9),2.6,-.2,2,2.6,(.45,.2))]
+    l+=[big((-1.2,-9,-1.2),.02,-.02,4,6.6,(0,-.8)),big((-2.7,-8.5,-1.2),.02,-.85,4,6.4,(0,-.75)),big((-3.2,-7,-.4),0,-1.5,3,4.8,(0,-.6)),
+        big((2,-9,.2),-.1,.35,2,3,(0,-.2)),big((3,-8.5,.4),0,.95,2,3.2,(0,.2)),big((3.5,-7.2,1),-.1,1.45,2,2.6,(0,.3)),big((0,-8.4,2.4),-.95,-.1,4,3.6,(-.2,0))]
+    return l+[small((-2.4,-7.6,-3.9),2.6,.06,2,2.6,(.45,-.05)),small((-.1,-7.6,-4),2.6,-.04,3,4.7,(.5,-.1),5),small((2.2,-7.6,-3.9),2.6,-.06,2,3,(.45,.05))]
+def gohan_flame(k=1.0,bang=1.0):
+    """Super Saiyan 2: everything stands up in one thick flame of long points, wider than the head, and one thin lock curls down over the brow"""
+    big=lambda at,rx,rz,w,l,b=(0,0):sweep(at,rx,rz,w,l*k,b,6,.8,.6,1.05)
+    l=[big((x,-7,-2.8),.08,z,4,h,(-.3,b)) for x,z,h,b in((-2.8,-.36,10.5,.12),(-1,-.12,13,.06),(.8,.1,12,-.05),(2.6,.34,11,-.12))]
+    l+=[big((x,-6.8,-.8),-.1,z,5,h,(-.3,b)) for x,z,h,b in((-2.8,-.3,14.4,.1),(-.6,-.02,17.4,.04),(1,.12,16,-.04),(2.8,.36,13.8,-.1))]+[big((x,-6.4,1.2),-.36,z,5,h,(-.25,0)) for x,z,h in((-2,-.2,14.6),(.2,.02,15.6),(2.1,.22,14))]
+    for s,a in((-1,1.0),(1,.95)): l+=[big((s*3.2,-6.2,-2.2),.02,s*.72,4,10.6*a,(-.1,-s*.12)),big((s*3.3,-5.2,-1),-.15,s*1.02,4,9*a,(-.1,-s*.1)),big((s*3.2,-4,.4),-.4,s*1.3,4,6.6*a,(-.1,-s*.1)),big((s*2.8,-5.6,1),-.4,s*.62,5,12*a,(-.2,-s*.05)),big((s*2.6,-4.6,2.2),-.75,s*.7,5,10*a,(-.15,0)),big((s*2.2,-2.8,2.8),-1.15,s*.6,4,6.6*a)]
+    l+=[big((0,-5.4,2.4),-.66,.05,5,13.4,(-.2,0)),big((0,-4,3),-1.0,-.05,5,9.6,(-.1,0)),big((0,-2.4,3),-1.45,0,5,5.6),small((0,-1,3),-2.1,0,4,3.2)]
+    return l+([sweep((-1.7,-7.3,-3.5),1.35,.16,2,9.6*bang,(1.75,-.3),8,.9,.8,1.7)] if bang else [])
+def gohan_grown(k=1.0,bang=1.0):
+    """the grown Gohan: short, standing up in uneven points that lean back, bare temples, one small lock on the brow"""
+    big=lambda at,rx,rz,w,l,b=(0,0):sweep(at,rx,rz,w,l*k,b,5,.8,.7,1.0)
+    l=[big((x,-7.1,-2.7),.12,z,4,h,(-.3,b)) for x,z,h,b in((-2.7,-.42,6.6,.1),(-1,-.14,8.4,.05),(1,.12,7.4,0),(2.7,.46,6.8,-.1))]+[big((x,-6.9,-.6),-.1,z,5,h,(-.25,b)) for x,z,h,b in((-2.7,-.38,8.2,.05),(-.2,.02,11,.1),(2.6,.36,9,-.05))]+[big((x,-6.2,1.4),-.5,z,5,h,(-.2,0)) for x,z,h in((-1.9,-.26,8.4),(1.8,.24,9))]
+    for s,a in((-1,1.0),(1,.94)): l+=[big((s*3.1,-6.2,-1.4),-.02,s*.86,4,5.8*a),big((s*3,-5.2,.6),-.35,s*1.12,4,4.6*a),big((s*2.4,-4.8,2.4),-.9,s*.55,5,6.4*a),small((s*2.4,-3,3),-1.6,s*.3,4,3.2*a)]
+    return l+[big((0,-4.6,2.8),-1.0,0,5,7),small((0,-2.8,3.2),-1.7,0,4,3.4)]+([small((-1.7,-7.6,-3.6),2.2,.06,2,5*bang,(.75,-.35),5),small((-.3,-7.7,-3.6),2.35,-.2,2,2.8*bang,(.6,0))] if bang else [])
+def gohan_future():
+    """the Gohan of the ruined future, after The History of Trunks: a smooth round dome, closely cut and plain behind; bare temples, three small points on the brow with skin showing between them (the user's choice), and on his right side only a tuft of big bent points, the highest curling up, the lowest hanging by the ear"""
+    pt=lambda at,rx,rz,w,l,b=(0,0),flat=.6:sweep(at,rx,rz,w,l,b,8,flat,.5,1.0)
+    l=[{'at':[0,0,0],'rot':[0,0,0],'boxes':[(-4,-8,-4,8,1,8,.3,.2),(-4,-10,-3,8,2,6,.5,.3),(-3,-10,-4,6,2,8,.5,.3),(-3,-11,-3,6,1,6,.6,.4),(-2,-12,-2,4,1,4,.6,.5),(-4,-8,-1,8,5,4,.45,.2),(-3,-8,1,6,6,3,.6,.2),(-4,-7,-2,8,2,1,.35,.15),(-4,-5,-2,8,1,1,.2,.1)],'kids':[]}]
+    l+=[small((-2.7,-7.5,-3.9),2.6,.1,2,2.7,(.45,.05)),small((-.5,-7.5,-3.9),2.6,-.02,2,3.9,(.5,-.04)),small((1.7,-7.5,-3.9),2.6,-.1,2,3,(.45,-.05))]
+    return l+[pt((-2.2,-9.4,-1.6),.02,-.42,5,7.6,(0,-1.0)),pt((-3,-8.6,-1),0,-1.12,5,7.8,(0,-.75)),pt((-3.4,-7.6,-.8),0,-1.75,4,5.6,(0,-.6)),pt((-3.6,-6.8,-.2),0,-2.2,3,4.6,(0,-.45)),pt((3.7,-6.8,1),0,1.9,2,2,(0,.3))]
+def gohan_future_gold():
+    """the same Gohan as a Super Saiyan, after The History of Trunks: short hair. A close crown of small pointed leaves rises only about a third of a head above the skull and is no wider than the head; from a parting in the middle short locks lie in bows on the forehead; cropped sides and back"""
+    leaf=lambda at,rx,rz,w,l,b=(0,0):sweep(at,rx,rz,w,l,b,5,.6,.4,1.0)
+    bow=lambda at,rz,w,l,b:sweep(at,0,rz,w,l,(0,b),7,.4,.4,1.2)
+    l=[{'at':[0,0,0],'rot':[0,0,0],'boxes':[(-4,-8,-4,8,1,8,.3,0),(-4,-9,-3,8,1,6,.1,0),(-4,-7,-1,8,4,5,.35,.1),(-4,-7,-2,8,2,1,.3,.1),(-3,-3,3,6,1,1,.35,0)],'kids':[]}]
+    l+=[leaf((x,-7.9,-3.2),.2,z,3,h,(-.1,b)) for x,z,h,b in((-3.1,-.2,3.4,.15),(-1.1,-.06,4.4,.05),(1,.08,4,-.05),(3.1,.22,3.2,-.15))]
+    l+=[leaf((x,-8,-.4),0,z,4,h,(-.05,b)) for x,z,h,b in((-2.6,-.16,4.4,.1),(0,.02,5.4,0),(2.6,.18,4.2,-.1))]+[leaf((x,-7.8,2.4),-.25,z,4,h,(-.05,b)) for x,z,h,b in((-2.5,-.18,4,.1),(.1,0,4.8,0),(2.5,.2,3.8,-.1))]
+    l+=[leaf((x,-8,-1.9),.1,z,3,h,(-.05,b)) for x,z,h,b in((-2.2,-.12,4.2,.05),(.6,.04,4.8,0),(2.2,.14,3.8,-.05))]+[leaf((x,-8,1.1),-.12,z,3,h,(-.05,b)) for x,z,h,b in((-1.5,-.08,4.8,.05),(1.4,.1,4.6,-.05))]
+    for k in(-1,1): l+=[leaf((k*3.8,-6.6,-.6),.05,k*.22,2,2.6),leaf((k*3.8,-6,1.2),-.1,k*.24,3,2.8),leaf((k*3.6,-5.4,2.9),-.3,k*.2,3,2.8),leaf((k*1.4,-5.6,3.8),-.4,k*.08,3,3)]
+    return l+[bow((.4,-7.7,-4.2),-1.15,2,5,-1.7),bow((.3,-7.6,-4.5),-1.5,2,4.4,-2.0),bow((.2,-7.7,-4.3),1.15,2,4.4,1.8)]
+def one_arm(knot):
+    """his left arm is gone: the part stays, so every movement still works, but it ends as a short sleeve with a knot"""
+    def go(f,p): q=f.parts[p[3]]['b']; q[0][6]=5; q.append(f.box(0,3,-1,2,1,2,knot,grow=.35)); q.append(f.box(0,4,-1,1,2,1,knot)); q.append(f.box(1,4,0,1,1,1,knot))
+    return go
+def gohan_beast():
+    """after the film's model sheet: a very high flame of long points swept back, and one thick lock that arches over the brow"""
+    big=lambda at,rx,rz,w,l,b=(0,0):sweep(at,rx,rz,w,l,b,7,.8,.6,1.05)
+    l=[big((x,-7,-2.8),-.05,x*.1,4,15-abs(x)*.8,(-.5,-x*.05)) for x in(-2.6,-.9,.9,2.6)]+[big((x,-6.8,-.8),-.3,x*.1,5,20-abs(x),(-.45,-x*.04)) for x in(-2.7,0,2.7)]+[big((x,-6.2,1.2),-.6,x*.1,5,20-abs(x),(-.35,-x*.03)) for x in(-1.7,1.7)]
+    for s,a in((-1,1.0),(1,.95)): l+=[big((s*2.6,-5.4,1),-.75,s*.32,5,17*a,(-.3,0)),big((s*3.2,-6,-2),-.15,s*.6,4,13.5*a,(-.35,-s*.1)),big((s*3.4,-4.8,-.6),-.4,s*.85,4,12*a,(-.3,-s*.1)),big((s*3.2,-3.4,.8),-.7,s*.95,4,10*a,(-.25,-s*.1)),big((s*2.6,-4.4,2.2),-.95,s*.4,5,15*a,(-.2,-s*.1)),big((s*2.2,-2.2,2.8),-1.3,s*.4,4,9.5*a,(-.1,0))]
+    return l+[big((0,-4.4,2.8),-1.05,0,5,17,(-.2,0)),big((0,-2.2,3),-1.45,0,5,10,(-.1,0)),small((0,-.8,3),-2.1,0,4,4),sweep((-1.8,-7.2,-3.2),1.05,.12,3,13,(2.0,-.25),9,.9,.8,1.5)]
 def flame():
     """hair that stands straight up"""
     return [spike(rx,rz,at,S5) for rx,rz,at in((.12,.05,(.6,-6.4,-2.4)),(.1,-.22,(-1.6,-6.2,-2.2)),(.1,.3,(2.4,-6,-2)),(-.1,.1,(1,-6.4,0)),(-.1,-.15,(-1,-6.4,0)),(-.1,.45,(2.8,-5.8,0)),(-.1,-.45,(-2.8,-5.8,0)),(-.4,0,(0,-6,1.8)),(-.4,.4,(2,-5.6,1.8)),(-.4,-.4,(-2,-5.6,1.8)),(-.9,.2,(1.4,-4,2)),(-.9,-.2,(-1.4,-4,2)))]
@@ -210,10 +267,11 @@ eyeline=lambda c:lambda q:(q.text(1,4.5,['r.......','r.......','.rrrr...'],c),q.
 who('GokuKid','Goku (boy)',gi(0x2E5EB0,0xF0F0EA,0x2A3A80,None,0xB0343C,sleeve=False),[G(BLACK),tail(0x6A4424,3,1)],scale=.68,calm=True)
 who('ChiChi','Chi-Chi',robe(0x7A3C9C,0xE8A030,0x2A3A80),[bob(BLACK,5),lambda f,p:f.part(p[0],(0,-8,2),(0,0,0),[f.box(-2,-2,-1,4,3,4,BLACK)])],calm=True,scale=.92)
 # ---- Dragon Ball Z ----
-who('GohanKid','Gohan (child)',PUR,[hairdo(boyish(),BLACK)],scale=.66,calm=True)
-who('GohanBoy','Gohan (Super Saiyan)',PUR,[hairdo(flame(),GOLD,GOLD_TIP),cape(SA,14)],scale=.8,**SSJ)
-who('GohanSSJ2','Gohan (Super Saiyan 2)',PUR,[hairdo([M.forelock(.7)]+flame(),GOLD,GOLD_TIP)],scale=.8,**SSJ)
-who('GohanFuture','Gohan (Future)',GOKU,[hairdo(M.gohan_hair(),BLACK)],mark=lambda q:(q.put(5,2,.5,4,0xB06A50),))
+who('GohanKid','Gohan (child)',PUR,[hairdo(gohan_cut(),BLACK,capped=False)],scale=.66,calm=True)
+who('GohanBoy','Gohan (Super Saiyan)',PUR,[hairdo(gohan_cut(True),0xF0CE58,GOLD_TIP,capped=False),cape(SA,14)],scale=.8,**SSJ)
+who('GohanSSJ2','Gohan (Super Saiyan 2)',PUR,[hairdo(gohan_flame(),GOLD,GOLD_TIP)],scale=.8,**SSJ)
+who('GohanFuture','Gohan (Future)',GOKU,[hairdo(gohan_future(),BLACK,capped=False),one_arm(0x2A54A8)],mark=lambda q:(q.put(5,2,.5,4,0xB06A50),))
+who('GohanFutureSSJ','Gohan (Future, Super Saiyan)',GOKU,[hairdo(gohan_future_gold(),0xEDC54E,GOLD_TIP,capped=False),one_arm(0x2A54A8)],mark=lambda q:(q.put(5,2,.5,4,0xB06A50),),**SSJ)
 who('GreatSaiyaman','Great Saiyaman',gi(0x2FA05A,0xE8B936,0xF2F2EE,0x24242C,0xF2F2EE),[cape(0xC8322A),hat(0xE87A2A,4),lambda f,p:f.part(p[0],(0,0,0),(0,0,0),[f.box(-4,-5,-4,8,2,3,0x22303A,grow=.4)]),lambda f,p:[f.part(p[0],(s*3,-9.5,-2),(0,0,s*.3),[f.box(-.5,-4,-.5,1,4,1,0xE8B936)]) for s in(-1,1)]],calm=True)
 who('GokuSSJ3','Goku (Super Saiyan 3)',GOKU,[hairdo(third(),GOLD,GOLD_TIP)],eye=0x2FA8A0,brow=0xE8B884)
 who('VegetaMajin','Majin Vegeta',plate(0x243A7A,0x243A7A,0x243A7A,0xF2F2EE,0xF2F2EE,pads=False,flaps=False),[V(GOLD)],mark=lambda q:(q.text(3.25,.75,['M.M','MMM','M.M'],0x2A1A4A),),**SSJ)
@@ -328,7 +386,16 @@ who('GomahGiant','Third Eye Gomah (giant)',GM,[bob(0xE8E8F0,6,False),ears(0x9A8A
 who('Shallot','Shallot',bare(0xE8E0C8,0x8A5A2C,0xC23028,0xC23028,vest=0x4A3A2C),[G(0x2A2420),cape(0xC23028,10),tail(0x6A4424,3,1)])
 who('Chilled','Chilled',plate(0xE8E4F0,0x3A6A9A,0xE8B936,0xE8E4F0,None,flaps=False),[dome(0x4A9AC8),horns(0x3A3A44,3,4,.7),tail(0xE8E4F0,4,2),cape(0x7A2A5A)],**CO)
 who('Jaco','Jaco',suit(0xE8E8EE,0x6A4A9A,0x6A4A9A),[lambda f,p:f.part(p[0],(0,0,0),(0,0,0),[f.box(-4,-8,-4,8,3,8,0x6A4A9A,grow=.3),f.box(-1,-10,-3,2,2,8,0x6A4A9A)])],skin=0xB8C8E0,eye=0xC23028,brow=0x6A4A9A,scale=.9,calm=True)
+OLD_GOHANS=(('gohanmaster','gohan1',False),('Gohan_enemy','gohan1',False),('Gohan_enemy2','gohan1_ssj',True),('Gohan_enemy2_1','gohan2',False),('Gohan_enemy2_2','gohan2_ssj',True))
+def regrow(models):
+    """the five Gohans of the original mod keep body, clothes and face but wear our hair (the user's wish). Their old hair boxes stay as empty parts, so the numbers of the others do not move. Can be run again."""
+    from PIL import Image
+    for name,tex,gold in OLD_GOHANS:
+        o=models[name]; f=Fig(name,'hair_'+tex,D=2,W=128,H=512,size=o['size'],seed=len(tex)+3); f.y=64
+        f.img[:128,:256]=np.array(Image.open(M.A+'textures/entity/npc/%s.png'%tex).convert('RGBA').resize((256,128),0))
+        for i,p in enumerate(o['parts'][:24]): f.parts.append({**p,'b':[] if 2<=i<=18 else [b[:11]+[512] for b in p['b']]})
+        hairdo(gohan_flame(.8,.7) if gold else gohan_grown(),GOLD if gold else BLACK,GOLD_TIP if gold else None)(f,[0]); trim_(f).save(models,{})
 def build(models,sizes):
-    SRC.update(models); mv=M.moves(models); out={}
+    SRC.update(models); mv=M.moves(models); out={}; regrow(models)
     for n,t,go in LIST: go(mv).save(models,sizes); out[n]=t
     return out
