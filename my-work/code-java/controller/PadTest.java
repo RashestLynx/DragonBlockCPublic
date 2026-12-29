@@ -196,6 +196,44 @@ final class PadTest {
 	}
 	/** How far Beerus's sleep is: he stirs at 100 and hits at 125, as the message on the screen tells a player. 0 while a sardine calms him. */
 	private static int stirs(TestServerContext s) { return s.computeOnServer(m -> { try { var f = dbcport.Training.class.getDeclaredField("RUNS"); f.setAccessible(true); Object r = ((java.util.Map<?, ?>) f.get(null)).get(PlaythroughTest.player(m).getUUID()); if (r == null) return 0; var k = r.getClass().getDeclaredField("clock"); var q = r.getClass().getDeclaredField("calm"); k.setAccessible(true); q.setAccessible(true); return q.getInt(r) > 0 ? 0 : k.getInt(r) % 130; } catch (ReflectiveOperationException e) { throw new AssertionError(e); } }); }
+	/** The gravity room of Capsule Corp, with the controller alone: turn the machine up and do all three exercises. */
+	static void gym(ClientGameTestContext c, TestServerContext s, net.minecraft.core.BlockPos at) {
+		plug(c); s.runCommand("gamemode survival @p"); PlaythroughTest.hero(s); ready(s); PlaythroughTest.edit(s, x -> { x.attrs = new int[] {400, 400, 400, 400, 1000, 400}; x.fill(); }); Vec3 mid = Vec3.atCenterOf(at); Runnable stand = () -> { s.runOnServer(m -> { var p = PlaythroughTest.player(m); p.teleportTo(mid.x + 3.2, at.getY() - 1, mid.z); }); c.waitTicks(20); };
+		stand.run(); yes("the machine stands there", s.computeOnServer(m -> PlaythroughTest.player(m).level().getBlockEntity(at) instanceof dbcport.GearBlocks.Machine), at); yes("on the building's power", s.computeOnServer(m -> ((dbcport.GearBlocks.Machine) PlaythroughTest.player(m).level().getBlockEntity(at)).wired()), "");
+		Runnable open = () -> { stand.run(); aimAt(c, mid); tap(c, NORTH); c.waitTicks(4); yes("its page opens", screen(c).equals("GravityScreen"), screen(c)); };
+		open.run(); c.takeScreenshot("g0-off"); click(c, "Right for me"); c.waitTicks(30); float g = s.computeOnServer(m -> dbcport.Worlds.gravity(PlaythroughTest.player(m))); yes("it pulls", g > 20, g); c.takeScreenshot("g1-on");
+		for (int n = 0; n < 3; n++) {
+			if (n > 0) open.run(); String name = dbcport.Training.ROOM[n].name(); int tp = tp(s); click(c, name); c.waitTicks(3); yes(name + ": begins", PlaythroughTest.lesson(s) >= 0 && screen(c).equals("none"), screen(c)); long t0 = System.currentTimeMillis(); int i = 0; boolean shot = false;
+			for (; i < 2600 && PlaythroughTest.lesson(s) >= 0; i++) {
+				if (!shot && PlaythroughTest.lesson(s) >= (n == 2 ? 4 : 20)) { shot = true; c.takeScreenshot("g" + (n + 2) + "-" + name.toLowerCase().replace(' ', '_')); }
+				if (n == 0) { tap(c, WEST); continue; }
+				if (n == 1) { double a = i / 24.0; Vec3 to = mid.add(Math.cos(a) * 5.5, 0, Math.sin(a) * 5.5); Vec3 me = at(s); double own = Math.atan2(me.z - mid.z, me.x - mid.x) + 0.7; to = mid.add(Math.cos(own) * 5.5, 0, Math.sin(own) * 5.5); aim(c, new Vec3(to.x, me.y + 1.6, to.z), 5); stick(c, 0, 0, -1); c.waitTicks(1); continue; }
+				Vec3 b = s.computeOnServer(m -> { var p = PlaythroughTest.player(m); return p.level().getEntitiesOfClass(dbcport.KiProjectile.class, p.getBoundingBox().inflate(3), k -> !(k.getOwner() instanceof net.minecraft.server.level.ServerPlayer)).stream().findFirst().map(net.minecraft.world.entity.Entity::position).orElse(null); }); if (b != null) { tap(c, WEST); c.waitTicks(10); continue; }
+				Vec3 v = s.computeOnServer(m -> { var p = PlaythroughTest.player(m); return p.level().getEntitiesOfClass(net.minecraft.world.entity.Display.ItemDisplay.class, p.getBoundingBox().inflate(14)).stream().findFirst().map(net.minecraft.world.entity.Entity::position).orElse(null); }); if (v != null) aim(c, v, 4); c.waitTicks(1);
+			}
+			stick(c, 0, 0, 0); stick(c, 2, 0, 0); c.waitTicks(3); yes(name + ": finished", PlaythroughTest.lesson(s) < 0, PlaythroughTest.lesson(s) + " after " + (System.currentTimeMillis() - t0) / 1000 + " s"); int want = s.computeOnServer(m -> { var p = PlaythroughTest.player(m); return dbcport.Training.reward(dbcport.DbcPort.get(p), dbcport.Training.ROOM[0], 1F); }); yes(name + ": it pays", tp(s) - tp > want, tp + " -> " + tp(s)); yes("no drone left", s.computeOnServer(m -> { var p = PlaythroughTest.player(m); return p.level().getEntitiesOfClass(net.minecraft.world.entity.Display.ItemDisplay.class, p.getBoundingBox().inflate(20)).isEmpty(); }), "");
+		}
+		// Stopping, and the machine that turns itself off
+		open.run(); click(c, "Punches"); c.waitTicks(10); open.run(); click(c, "Stop training"); c.waitTicks(4); yes("one can stop", PlaythroughTest.lesson(s) < 0, PlaythroughTest.lesson(s));
+		open.run(); click(c, "Laps"); c.waitTicks(5); s.runOnServer(m -> { var p = PlaythroughTest.player(m); p.teleportTo(mid.x + 40, at.getY() + 12, mid.z + 60); }); c.waitTicks(20); yes("leaving ends it", PlaythroughTest.lesson(s) < 0, PlaythroughTest.lesson(s)); c.waitTicks(260); yes("and the machine switches itself off", s.computeOnServer(m -> ((dbcport.GearBlocks.Machine) PlaythroughTest.player(m).level().getBlockEntity(at)).gravity) == 1F, ""); yes("the pull is gone", s.computeOnServer(m -> dbcport.Worlds.gravity(PlaythroughTest.player(m))) == 1F, "");
+	}
+	/** Capsule Corp's healing tanks with the controller: open the door, walk in, and be full again after 30 seconds. */
+	static void tanks(ClientGameTestContext c, TestServerContext s, net.minecraft.core.BlockPos machine) {
+		plug(c); s.runCommand("gamemode survival @p"); PlaythroughTest.hero(s); ready(s); PlaythroughTest.edit(s, x -> { x.attrs = new int[] {400, 400, 400, 400, 1000, 400}; x.fill(); });
+		java.util.List<net.minecraft.core.BlockPos> all = s.computeOnServer(m -> { var l = PlaythroughTest.player(m).level(); java.util.List<net.minecraft.core.BlockPos> r = new java.util.ArrayList<>(); for (var p : net.minecraft.core.BlockPos.betweenClosed(machine.offset(40, -1, -30), machine.offset(140, -1, 30))) if (name(l, p).equals("medical_liquid")) r.add(p.immutable()); return r; });
+		yes("six tanks stand there", all.size() == 6, all);
+		for (int n = 0; n < all.size(); n++) {
+			var t = all.get(n); int f = s.computeOnServer(m -> name(PlaythroughTest.player(m).level(), t.south()).equals("medical_pod_door") ? 1 : name(PlaythroughTest.player(m).level(), t.north()).equals("medical_pod_door") ? -1 : 0); yes("tank " + n + " has a door", f != 0, t);
+			s.runOnServer(m -> PlaythroughTest.player(m).teleportTo(t.getX() + 0.5, t.getY(), t.getZ() + 0.5 + f * 3)); c.waitTicks(20); PlaythroughTest.edit(s, x -> { x.body = x.maxBody() / 20; x.ki = 0; x.stamina = 0; });
+			aimAt(c, Vec3.atCenterOf(t.above()).add(0, 0, f)); tap(c, NORTH); c.waitTicks(6); yes("its door opens", s.computeOnServer(m -> { var st = PlaythroughTest.player(m).level().getBlockState(t.offset(0, 0, f)); return st.getCollisionShape(PlaythroughTest.player(m).level(), t.offset(0, 0, f)).isEmpty(); }), t);
+			for (int i = 0; i < 60 && Math.abs(at(s).z - t.getZ() - 0.5) > 0.35; i++) { stick(c, 0, 0, -0.6); c.waitTicks(1); } stick(c, 0, 0, 0); c.waitTicks(5); yes("one walks in", s.computeOnServer(m -> PlaythroughTest.player(m).blockPosition().equals(t)), at(s) + " " + t);
+			var d = PlaythroughTest.data(s); int b0 = d.body, max = d.maxBody(); if (n == 0) c.takeScreenshot("t0-in"); int w = 0;
+			if (n > 0) { c.waitTicks(100); yes("tank " + n + " heals", PlaythroughTest.data(s).body - b0 >= max / 8, b0 + " -> " + PlaythroughTest.data(s).body + " of " + max); continue; }
+			while (w < 800) { d = PlaythroughTest.data(s); if (d.body >= max && d.ki >= d.maxKi() && d.stamina >= d.maxStamina()) break; c.waitTicks(10); w += 10; }
+			yes("full again in about 30 seconds", w >= 360 && w <= 640, w / 20 + " s, " + b0 + " -> " + d.body + " of " + max); c.takeScreenshot("t1-full");
+		}
+	}
+	private static String name(net.minecraft.world.level.Level l, net.minecraft.core.BlockPos p) { return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(l.getBlockState(p).getBlock()).getPath(); }
 	private static boolean inHand(TestServerContext s, String item) { return s.computeOnServer(m -> PlaythroughTest.player(m).getMainHandItem().is(dbcport.Gear.ALL.get(item))); }
 	/** Runs in wide circles with both sticks until the lesson counts so much. */
 	private static void circle(ClientGameTestContext c, TestServerContext s, int ticks, int until) { set(c, LB, true); for (int i = 0; i < ticks && PlaythroughTest.lesson(s) >= 0 && PlaythroughTest.lesson(s) < until; i++) { stick(c, 0, 0, -1); stick(c, 2, 0.3, 0); if (i % 30 == 29) tap(c, SOUTH); else c.waitTicks(1); } set(c, LB, false); stick(c, 0, 0, 0); stick(c, 2, 0, 0); }

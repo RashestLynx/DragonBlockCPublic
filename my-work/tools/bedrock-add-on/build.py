@@ -12,7 +12,7 @@ def cp(a,b):
     if a not in _src:
         with open(a,'rb') as f: _src[a]=f.read()
     MEM[b]=_src[a]
-L=rd(A+'lang/en_us.json'); lang=[]; VERSION=[0,10,1]; ENGINE=[1,26,70]
+L=rd(A+'lang/en_us.json'); lang=[]; VERSION=[0,10,3]; ENGINE=[1,26,70]
 uid=lambda n:str(uuid.uuid5(uuid.NAMESPACE_URL,'dbc-private-port/'+n))
 r4=lambda v:round(v+0.0,4)
 deg=lambda a:[r4(math.degrees(x)) for x in a]
@@ -122,6 +122,13 @@ MEM[RP+'/entity/dbc/ki_drill.json']=MEM[RP+'/entity/dbc/ki_ball_pale.json'].repl
 lang.append('entity.dbc:ki_drill.name=Ki')
 g=cross('ki_drill',16); g['bones'][0]['pivot']=[0,11,0]; g['bones'][0]['cubes'][0]['origin'][1]+=7; w(RP+'/models/entity/dbc/ki_drill.geo.json',{'format_version':'1.12.0','minecraft:geometry':[g]})
 q=json.loads(MEM[BP+'/entities/ki_ball_pale.json']); q['minecraft:entity']['description']['identifier']='dbc:ki_drill'; q['minecraft:entity']['components']['minecraft:collision_box']={'width':1.4,'height':1.4}; w(BP+'/entities/ki_drill.json',q)
+# The gravity room's drone, from the Java version's model
+dm=json.load(open(A+'models/item/training_drone.json')); sw=Image.new('RGBA',(16,16)); [sw.paste(c,(i*4,0,i*4+4,16)) for i,c in enumerate(((225,230,232,255),(22,24,28,255),(240,176,40,255),(230,40,24,255)))]; w(RP+'/textures/dbc/ki/training_drone.png',png(sw)); at_={'w':0,'b':4,'y':8,'eye':12}
+dc=[{'origin':[e['from'][0]-8,e['from'][1],8-e['to'][2]],'size':[round(e['to'][i]-e['from'][i],2) for i in(0,1,2)],'uv':{f:{'uv':[at_[q['texture'][1:]]+1,1],'uv_size':[2,2]} for f,q in e['faces'].items()}} for e in dm['elements']]
+w(RP+'/models/entity/dbc/training_drone.geo.json',{'format_version':'1.12.0','minecraft:geometry':[{'description':{'identifier':'geometry.dbc.training_drone','texture_width':16,'texture_height':16,'visible_bounds_width':3,'visible_bounds_height':3,'visible_bounds_offset':[0,0.5,0]},'bones':[{'name':'body','pivot':[0,0,0],'cubes':dc}]}]})
+w(RP+'/entity/dbc/training_drone.json',{'format_version':'1.10.0','minecraft:client_entity':{'description':{'identifier':'dbc:training_drone','materials':{'default':'entity_alphatest'},'textures':{'default':'textures/dbc/ki/training_drone'},'geometry':{'default':'geometry.dbc.training_drone'},'render_controllers':['controller.render.dbc_plain']}}})
+w(RP+'/render_controllers/dbc_plain.json',{'format_version':'1.8.0','render_controllers':{'controller.render.dbc_plain':{'geometry':'geometry.default','materials':[{'*':'material.default'}],'textures':['texture.default']}}})
+q=json.loads(MEM[BP+'/entities/ki_ball_pale.json']); q['minecraft:entity']['description']['identifier']='dbc:training_drone'; w(BP+'/entities/training_drone.json',q); lang.append('entity.dbc:training_drone.name=Training Drone')
 w(RP+'/render_controllers/dbc_glow.json',{'format_version':'1.8.0','render_controllers':{'controller.render.dbc_glow':{'geometry':'geometry.default','materials':[{'*':'material.default'}],'textures':['texture.default'],'ignore_lighting':True}}})
 def particle(name,tex,uv,life,size,facing,extra,mat='particles_add'):
     w(RP+'/particles/dbc_%s.json'%name,{'format_version':'1.10.0','particle_effect':{'description':{'identifier':'dbc:'+name,'basic_render_parameters':{'material':mat,'texture':tex}},'components':{'minecraft:emitter_rate_instant':{'num_particles':extra.pop('n',1)},'minecraft:emitter_lifetime_once':{'active_time':0.05},'minecraft:particle_lifetime_expression':{'max_lifetime':life},'minecraft:particle_appearance_billboard':{'size':size,'facing_camera_mode':facing,'uv':uv},'minecraft:particle_appearance_tinting':{'color':['variable.color.r','variable.color.g','variable.color.b','1.0-variable.particle_age/variable.particle_lifetime']},**extra}}})

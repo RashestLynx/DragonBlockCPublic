@@ -8,6 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -23,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Training {
 	private Training() {}
-	private static final class Run { Vec3 last; double walked; int still, clock, calm, tried = -99; boolean swung; KiProjectile ball; }
+	private static final class Run { net.minecraft.core.BlockPos at; float pay = 9; Display.ItemDisplay drone; Vec3 last; double walked; int still, clock, calm, tried = -99; boolean swung; KiProjectile ball; }
 	private static final Map<UUID, Run> RUNS = new HashMap<>();
 	private static final net.minecraft.resources.Identifier WEIGHT = DbcPort.id("training_weights");
 
@@ -31,10 +32,33 @@ public final class Training {
 	public record Lesson(String kind, String name, int need, double share) {}
 	public static final Lesson[] LESSONS = {new Lesson("spar", "Touch Whis", 10, 1), new Lesson("spar2", "Touch Whis: faster", 10, 1.6), new Lesson("road", "Run around the planet", 500, 1.6), new Lesson("weights", "Walk in heavy clothes", 120, 0.8), new Lesson("calm", "Hold your ki still", 20, 0.8), new Lesson("chores", "Trim the hedges", 20, 0.6),
 		new Lesson("lap", "Lap with heavy hands", 500, 2.2), new Lesson("sheets", "Change Beerus's sheets", 12, 1.4), new Lesson("deflect", "Punch back the ki", 12, 1.4)};
+	/** Exercises at a running gravity machine, after Vegeta's gravity room: not in the original. */
+	public static final Lesson[] ROOM = {new Lesson("g_punch", "Punches", 60, 1), new Lesson("g_laps", "Laps", 120, 1.2), new Lesson("g_drones", "Training drone", 12, 1.6)};
+	private static Lesson pick(int i) { return i < LESSONS.length ? LESSONS[i] : ROOM[i - LESSONS.length]; }
+	private static boolean room(Lesson t) { return t != null && t.kind.startsWith("g_"); }
 	private static final Map<UUID, int[]> FREE = new HashMap<>();
-	private static Lesson free(ServerPlayer p) { int[] f = FREE.get(p.getUUID()); return f == null ? null : LESSONS[f[0]]; }
+	private static Lesson free(ServerPlayer p) { int[] f = FREE.get(p.getUUID()); return f == null ? null : pick(f[0]); }
 	/** What a lesson pays: more for the stronger, more under weights. */
-	static int reward(ServerPlayer p, Lesson t) { PlayerData d = DbcPort.get(p); return (int) ((300 + 15.0 * Forms.level(d.attrs)) * t.share * Gear.bonus(p, d)); }
+	static int reward(ServerPlayer p, Lesson t) { PlayerData d = DbcPort.get(p); Run r = RUNS.get(p.getUUID()); return reward(d, t, room(t) && r != null && r.pay < 9 ? r.pay : Gear.bonus(p, d)); }
+	public static int reward(PlayerData d, Lesson t, float bonus) { return (int) ((300 + 15.0 * Forms.level(d.attrs)) * t.share * bonus); }
+	/** Starts an exercise at a gravity machine; a number outside the list ends it. */
+	static void room(ServerPlayer p, int n, net.minecraft.core.BlockPos at) {
+		if (n < 0 || n >= ROOM.length) { if (room(free(p))) { stop(p); p.sendOverlayMessage(Component.translatable("dbcport.room_end")); } return; } if (!DbcPort.get(p).created()) return;
+		stop(p); FREE.put(p.getUUID(), new int[] {LESSONS.length + n, 0}); Run r = new Run(); r.at = at; RUNS.put(p.getUUID(), r); p.sendSystemMessage(Component.translatable("dbcport.lesson_" + ROOM[n].kind)); DbcPort.sound(p, "powerup", 0.4F);
+	}
+	/** The drone circles beside the machine; it changes sides after every third ball sent back. */
+	private static Vec3 post(ServerPlayer p, Run r, int done) {
+		Vec3 c = Vec3.atCenterOf(r.at); double a = Math.atan2(p.getZ() - c.z, p.getX() - c.x) + (done / 3 % 2 == 0 ? 1 : -1) * (1.6 + 0.3 * Math.sin(r.clock / 23.0)), y = c.y + 1.7 + 0.25 * Math.sin(r.clock / 9.0);
+		for (double k = 4; k > 1; k -= 0.5) { Vec3 v = new Vec3(c.x + Math.cos(a) * k, y, c.z + Math.sin(a) * k); if (p.level().getBlockState(net.minecraft.core.BlockPos.containing(v)).isAir()) return v; } return new Vec3(c.x, y + 0.6, c.z);
+	}
+	private static Display.ItemDisplay drone(ServerPlayer p, Vec3 v) {
+		Display.ItemDisplay e = new Display.ItemDisplay(net.minecraft.world.entity.EntityTypes.ITEM_DISPLAY, p.level()); net.minecraft.nbt.CompoundTag t = new net.minecraft.nbt.CompoundTag(); t.putInt("teleport_duration", 2);
+		e.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, p.registryAccess(), t)); ItemStack s = new ItemStack(Items.IRON_BLOCK); s.set(DataComponents.ITEM_MODEL, DbcPort.id("training_drone")); e.getSlot(0).set(s);
+		e.addTag(DRONE); e.setPos(v); p.level().addFreshEntity(e); return e;
+	}
+	private static final String DRONE = "dbcport.drone";
+	/** Drones left behind by a crash. */
+	static void sweep(ServerLevel l, net.minecraft.core.BlockPos at) { for (Display.ItemDisplay e : l.getEntitiesOfClass(Display.ItemDisplay.class, new net.minecraft.world.phys.AABB(at).inflate(12), e -> e.entityTags().contains(DRONE))) if (RUNS.values().stream().noneMatch(r -> r.drone == e)) e.discard(); }
 	/** While Whis fights he is not also standing at his place. */
 	static boolean sparring(ServerLevel l) { return l.players().stream().anyMatch(p -> { Lesson t = free(p); return t != null && (t.kind.startsWith("spar") || t.kind.equals("deflect")); }); }
 	/** While he sleeps upstairs he is not also standing outside. */
@@ -62,8 +86,8 @@ public final class Training {
 	static String kind(ServerPlayer p) { Lesson t = free(p); if (t != null) return t.kind; int i = Story.open(p, "train"); return i < 0 ? "" : Story.get(p).mission().steps().get(i).kind(); }
 	private static void add(ServerPlayer p, int n) {
 		int[] f = FREE.get(p.getUUID()); if (f == null) { story(p, n); return; }
-		Lesson t = LESSONS[f[0]]; f[1] = Math.max(0, f[1] + n); if (f[1] < t.need) { if (!t.kind.equals("road") && !t.kind.equals("weights") && !t.kind.equals("lap") || f[1] % 10 == 0) p.sendOverlayMessage(Component.translatable("dbcport.lesson", t.name, f[1], t.need)); return; }
-		int won = reward(p, t); stop(p); PlayerData d = DbcPort.get(p).copy(); d.tp = (int) Math.min(Formulas.MAX_TP, (long) d.tp + won); DbcPort.set(p, d); DbcPort.sound(p, "powerup", 0.6F); p.sendSystemMessage(Component.translatable("dbcport.lesson_done", won));
+		Lesson t = pick(f[0]); f[1] = Math.max(0, f[1] + n); if (f[1] < t.need) { if (!t.kind.equals("road") && !t.kind.equals("weights") && !t.kind.equals("lap") && !t.kind.equals("g_laps") || f[1] % 10 == 0) p.sendOverlayMessage(Component.translatable("dbcport.lesson", t.name, f[1], t.need)); return; }
+		int won = reward(p, t); stop(p); PlayerData d = DbcPort.get(p).copy(); d.tp = (int) Math.min(Formulas.MAX_TP, (long) d.tp + won); DbcPort.set(p, d); DbcPort.sound(p, "powerup", 0.6F); p.sendSystemMessage(Component.translatable(room(t) ? "dbcport.room_done" : "dbcport.lesson_done", won));
 	}
 	private static void story(ServerPlayer p, int n) { Story.count(p, Story.open(p, "train"), n); }
 	static void start(ServerPlayer p, Story.Mission m) {
@@ -92,12 +116,12 @@ public final class Training {
 		r.calm = 200; p.sendOverlayMessage(Component.translatable("dbcport.sheets_calm")); p.level().sendParticles(net.minecraft.core.particles.ParticleTypes.HEART, f.getX(), f.getY() + 1, f.getZ(), 5, 0.6, 0.3, 0.6, 0); return true;
 	}
 	/** A ball of the deflecting lesson reached the player. */
-	static void missed(ServerPlayer p) { hurt(p, 20); DbcPort.sound(p, "blast", 0.6F); if (kind(p).equals("deflect")) { p.sendOverlayMessage(Component.translatable("dbcport.deflect_miss")); if (done(p) > 0) add(p, -1); } }
+	static void missed(ServerPlayer p) { hurt(p, 20); DbcPort.sound(p, "blast", 0.6F); if (kind(p).equals("deflect") || kind(p).equals("g_drones")) { p.sendOverlayMessage(Component.translatable("dbcport.deflect_miss")); if (done(p) > 0) add(p, -1); } }
 	/** A lesson hurts, but it does not kill. */
 	private static void hurt(ServerPlayer p, int part) { PlayerData d = DbcPort.get(p).copy(); d.body = Math.max(Math.max(1, d.maxBody() / 10), d.body - d.maxBody() / part); if (!p.isCreative() && d.body < DbcPort.get(p).body) DbcPort.set(p, d); }
-	static boolean grips(ServerPlayer p) { Item g = Gear.ALL.get("training_grips"); return p.getMainHandItem().is(g) || p.getOffhandItem().is(g); }
+	static boolean grips(net.minecraft.world.entity.player.Player p) { Item g = Gear.ALL.get("training_grips"); return p.getMainHandItem().is(g) || p.getOffhandItem().is(g); }
 	static void stop(ServerPlayer p) {
-		Run old = RUNS.remove(p.getUUID()); weight(p, 0); if (old != null && old.ball != null) old.ball.discard();
+		Run old = RUNS.remove(p.getUUID()); weight(p, 0); if (old != null && old.ball != null) old.ball.discard(); if (old != null && old.drone != null) old.drone.discard(); if (room(free(p))) { FREE.remove(p.getUUID()); return; }
 		if (kind(p).equals("sheets") && free(p) != null) { Fighter f = Fighter.sleeper(p); if (f != null) f.vanish(); ServerLevel b = p.level().getServer().getLevel(Worlds.BEERUS); if (b != null && !asleep(b, p)) bed(b, 0); if (p.level() == b && p.isAlive() && p.getY() > BED - 2 && p.getY() < BED + 14) p.teleportTo(b, 0.5, 131, 26.5, java.util.Set.of(), 180F, 0F, true); }
 		Fighter w = Fighter.friend(p, "Whis"); if (FREE.remove(p.getUUID()) != null && w != null) w.vanish(); else if (w != null) w.setup(Fighter.FRIEND, -1, 1, 0, null);
 		for (Fighter f : Fighter.mine(p, 0)) if (f.kind().equals("Beerus") && f.untouchable()) f.vanish();
@@ -110,13 +134,17 @@ public final class Training {
 	}
 
 	static void tick(ServerPlayer p) {
-		if (free(p) != null && (p.level().dimension() != Worlds.BEERUS || !p.isAlive())) stop(p);
+		if (free(p) != null) {
+			if (room(free(p))) { Run r = RUNS.get(p.getUUID()); if (r == null || !p.isAlive() || p.position().distanceTo(Vec3.atCenterOf(r.at)) > GearBlocks.REACH + 4 || !(p.level().getBlockEntity(r.at) instanceof GearBlocks.Machine)) { stop(p); p.sendOverlayMessage(Component.translatable("dbcport.room_end")); } }
+			else if (p.level().dimension() != Worlds.BEERUS || !p.isAlive()) stop(p);
+		}
 		String k = kind(p); if (k.isEmpty()) { weight(p, 0); return; }
 		Run r = RUNS.get(p.getUUID());
 		// After a reload the mission is still running but nothing stands ready: Start brings it back
 		if (r == null) return;
 		r.clock++; Vec3 now = p.position(); double moved = r.last == null ? 0 : Math.min(1.5, now.subtract(r.last).horizontalDistance()); r.last = now;
 		int done = done(p), need = need(p);
+		if (k.startsWith("g_")) { weight(p, 0); gym(p, r, k, moved, done, need); return; }
 		boolean half = done * 2 >= need;
 		weight(p, k.equals("weights") ? half ? -0.6 : -0.4 : k.equals("base") ? -0.4 : k.equals("lap") ? -0.3 : 0);
 		switch (k) {
@@ -154,6 +182,28 @@ public final class Training {
 				boolean s = p.isSwinging(), fresh = s && !r.swung; r.swung = s; if (!fresh) return; boolean rested = r.clock - r.tried > 12; r.tried = r.clock; KiProjectile b = r.ball; if (!rested || b == null || b.isRemoved() || b.getOwner() == p) return;
 				Vec3 v = b.position().subtract(p.getEyePosition()); if (v.length() > 4 || v.length() > 1 && v.normalize().dot(p.getLookAngle()) < 0.5) return;
 				b.setOwner(p); Vec3 back = w.getEyePosition().subtract(b.position()); b.tickCount = 0; b.shoot(back.x, back.y, back.z, 1.2F, 0F); DbcPort.sound(p, "punch2", 0.8F); p.sendOverlayMessage(Component.translatable("dbcport.deflect_hit")); add(p, 1);
+			}
+			default -> { }
+		}
+	}
+	/** One tick in the gravity room. The lightest pull of the whole exercise counts for the pay, so turning it up at the end gains nothing. */
+	private static void gym(ServerPlayer p, Run r, String k, double moved, int done, int need) {
+		if (p.getAttachedOrElse(Gear.PULL, 1F) <= 1F) { if (r.clock > 40 && r.clock % 20 == 0) p.sendOverlayMessage(Component.translatable("dbcport.room_off")); if (r.ball != null) { r.ball.discard(); r.ball = null; } return; }
+		PlayerData d = DbcPort.get(p); float left = Worlds.burden(p, d, Formulas.STR); r.pay = Math.min(r.pay, Gear.bonus(p, d));
+		if (r.clock % 20 == 0) { if (left < 0.25F) hurt(p, 40); p.level().sendParticles(new net.minecraft.core.particles.DustParticleOptions(0xFF5040, 1F), p.getX(), p.getY() + 0.2, p.getZ(), 6, 0.5, 0.1, 0.5, 0); }
+		switch (k) {
+			// Heavy arms: the more it pulls, the longer until the next punch counts
+			case "g_punch" -> { if (p.isSwinging() && r.clock - r.tried >= 8 + (int) (8 * (1 - left))) { r.tried = r.clock; DbcPort.sound(p, "swoop", 0.3F); add(p, 1); } }
+			case "g_laps" -> { if (Flight.mode(p) != 0) { if (r.clock % 40 == 0) p.sendOverlayMessage(Component.translatable("dbcport.room_fly")); return; } r.walked += moved; int whole = (int) r.walked; if (whole > 0) { r.walked -= whole; add(p, whole); } }
+			case "g_drones" -> {
+				Vec3 v = post(p, r, done); if (r.drone == null || r.drone.isRemoved()) r.drone = drone(p, v); Vec3 to = p.getEyePosition().add(0, -0.3, 0).subtract(v); r.drone.setPos(v); r.drone.setYRot((float) Math.toDegrees(Math.atan2(to.x, -to.z))); r.drone.setXRot((float) Math.toDegrees(Math.atan2(to.y, to.horizontalDistance()))); // items are shown from behind
+				if (r.ball != null && r.ball.getOwner() == p && r.ball.position().distanceTo(v) < 1.3) { p.level().sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, v.x, v.y, v.z, 25, 0.3, 0.3, 0.3, 0.2); DbcPort.soundAt(p.level(), v, "boom", 0.4F); r.ball.discard(); r.ball = null; }
+				if (r.clock % 50 == 30) {
+					if (r.ball != null) r.ball.discard(); KiProjectile b = r.ball = new KiProjectile(DbcPort.KI, p.level()); b.configure(1, 0xFF6A3A, 0.4F, KiProjectile.BLAST); b.setDrill(); b.setOwner(r.drone); b.setPos(v); b.setOrigin(v); b.shoot(to.x, to.y, to.z, done * 2 >= need ? 0.55F : 0.38F, 0F); p.level().addFreshEntity(b); DbcPort.sound(p, "blast", 0.5F);
+				}
+				boolean s = p.isSwinging(), fresh = s && !r.swung; r.swung = s; if (!fresh) return; boolean rested = r.clock - r.tried > 12; r.tried = r.clock; KiProjectile b = r.ball; if (!rested || b == null || b.isRemoved() || b.getOwner() == p) return;
+				Vec3 q = b.position().subtract(p.getEyePosition()); if (q.length() > 4 || q.length() > 1 && q.normalize().dot(p.getLookAngle()) < 0.5) return;
+				b.setOwner(p); Vec3 back = v.subtract(b.position()); b.tickCount = 0; b.shoot(back.x, back.y, back.z, 1.2F, 0F); DbcPort.sound(p, "punch2", 0.8F); add(p, 1);
 			}
 			default -> { }
 		}

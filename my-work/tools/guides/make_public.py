@@ -80,7 +80,7 @@ for s in st:
 open(O+'/stories/STORIES.md','w',encoding='utf8',newline='\n').write(''.join(w)); print('stories, lines left out because the mod has them:',cut)
 # ---- items of Whis's training ----
 for n in('training_grips','clean_sheets','dried_sardine','garden_shears'): put(A+'textures/item/%s.png'%n,'training-items')
-put(P+'tools/training_text.json','training-items'); 
+put(P+'tools/training_text.json','training-items'); put(A+'models/item/training_drone.json','training-items')
 # ---- code: what the original does not have ----
 J=dict((os.path.basename(f)[:-5],f) for f in glob.glob(P+'src/**/*.java',recursive=True))
 for d,l in {'ki-clash':'Clash ClashCamera CameraMixin ClashTest','map-and-worlds':'WorldMap WorldMaker SeedSearch WorldTypeMixin','controller':'Pad PadOptions PadScreen PadGame KeyMappingAccessor MouseHandlerAccessor MouseHandlerMixin KeyboardInputMixin PadTest','fusion-and-training':'Fusion Training PlayerNameMixin','gun':'GunArmMixin','pages':'CharacterScreen FreeScreen GravityScreen GroupScreen LookScreen SkillScreen StoryScreen WishScreen','player':'HandMixin PlayerModelMixin AbstractClientPlayerMixin ServerGamePacketListenerMixin','filming':'Film FilmCamera FilmCameraMixin FilmClockMixin FilmSkinMixin DragonBallsAccess FusionAccess StoryAccess'}.items():
@@ -88,8 +88,8 @@ for d,l in {'ki-clash':'Clash ClashCamera CameraMixin ClashTest','map-and-worlds
 # ---- tools ----
 for n in('ToBedrock.java','bedrock_table.py','bedrock_check.py','bedrock_world.py','bedrock_finish.py','bds.py','ldb.py','world_server.py','gt.sh','snap.sh','preview_building.py','extract_extra.py'): put(P+'tools/'+n,'tools/bedrock-world' if n[-3:]!='.sh' and n not in('preview_building.py','extract_extra.py') else 'tools/port')
 for n in('build.py','faces.py','looks.py','arms.py','pack_icon.py','src/pack_icon.png','test/check.py','test/draw.py','test/fake.mjs','test/server.py','test/server/driver.js','test/server/ui.js'): put('dbc-bedrock/'+n,'tools/bedrock-add-on')
-for n in('edit','howto','howto_tall','padframes','sfx','sheet','shorts','thumb','thumb-v1','thumb-v2','thumb-old'): put('showcase/%s.py'%n,'tools/videos')
-for n in('film','filmhidden','filmqueue','parthidden'): put('helper-scripts/%s.sh'%n,'tools/videos')
+for n in('edit','howto','howto_tall','padframes','sfx','sheet','shorts','thumb','thumb-v1','thumb-v2','thumb-old','own','own_parade','own_people','own_tall','places_tall','gravity_tall'): put('showcase/%s.py'%n,'tools/videos')
+for n in('film','filmhidden','filmqueue','film_when_closed','parthidden'): put('helper-scripts/%s.sh'%n,'tools/videos')
 put('helper-scripts/hidden.py','tools/videos'); put('showcase/howto/Titles.md','tools/videos'); put('showcase/shorts-new.md','tools/videos')
 for n in('make_guides','pictures','origin','origin_list','make_public'): put('guides/%s.py'%n,'tools/guides')
 t=open('guides/text/my-work/README.md',encoding='utf8').read().replace('@N@',str(len(own))).replace('@L@',str(len(left))); open(O+'/README.md','w',encoding='utf8',newline='\n').write(t)

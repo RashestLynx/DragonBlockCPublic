@@ -14,7 +14,7 @@ This is an unofficial fan project, not made or approved by JinGames, Mojang or t
 | [other-worlds](other-worlds) | Settings for Namek, Otherworld, Vegeta, the Null Realm and the Time Chamber |
 | [characters](characters) | 122 new characters: shapes, pictures, and the scripts that draw them |
 | [stories](stories) | The texts of eight new sagas |
-| [training-items](training-items) | Pictures and texts for Whis's training |
+| [training-items](training-items) | Pictures and texts for Whis's training, and the training drone of the gravity room |
 | [code-java](code-java) | Ki clashes, controller, map, fusion, menu pages, the straight gun, filming |
 | [tools](tools) | The scripts that carry the land over to Bedrock, build, test and film |
 

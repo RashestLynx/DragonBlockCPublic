@@ -58,10 +58,10 @@ final class Film {
 	static void run(ClientGameTestContext c, String part) {
 		c.runOnClient(m -> { m.options.renderDistance().set(14); m.options.fov().set(60); m.options.bobView().set(false);
 			m.getSoundManager().addListener((s, e, range, open) -> { if (scene == null) return; double d = s.isRelative() || m.player == null ? 0 : m.player.position().distanceTo(new Vec3(s.getX(), s.getY(), s.getZ())); SOUNDS.append(scene).append('\t').append(tick).append('\t').append(s.getSound().getLocation()).append('\t').append(s.getVolume() * Math.max(0, 1 - d / 32)).append('\t').append(s.getPitch()).append('\n'); }); });
-		try (TestSingleplayerContext w = c.worldBuilder().setUseConsistentSettings(false).adjustSettings(o -> { o.setSeed("kakarot"); if (part.equals("film12")) o.setWorldType(java.util.stream.Stream.concat(o.getNormalPresetList().stream(), o.getAltPresetList().stream()).filter(t -> t.preset() != null && t.preset().unwrapKey().orElseThrow().identifier().toString().equals("dbcport:dragon_world")).findFirst().orElseThrow()); }).create()) {
+		try (TestSingleplayerContext w = c.worldBuilder().setUseConsistentSettings(false).adjustSettings(o -> { o.setSeed("kakarot"); if (part.equals("film12") || part.equals("film13") || part.equals("film14") || part.equals("film15") || part.equals("film16")) o.setWorldType(java.util.stream.Stream.concat(o.getNormalPresetList().stream(), o.getAltPresetList().stream()).filter(t -> t.preset() != null && t.preset().unwrapKey().orElseThrow().identifier().toString().equals("dbcport:dragon_world")).findFirst().orElseThrow()); }).create()) {
 			TestServerContext s = w.getServer(); for (String q : new String[] {"time set 3000", "gamerule minecraft:advance_time false", "gamerule minecraft:advance_weather false", "gamerule minecraft:spawn_mobs false", "gamemode creative @p"}) s.runCommand(q); c.waitTicks(40);
 			java.util.Map<String, BlockPos> m = s.computeOnServer(q -> dbcport.Places.of(q));
-			if (part.equals("film12")) own(c, s); else if (part.equals("film1")) stage(c, s, m.get("cell_arena")); else if (part.equals("film2")) places(c, s, m); else if (part.equals("film6")) planet(c, s); else if (part.equals("film10")) lessons(c, s); else { floor(c, s, m.get("cell_arena")); if (part.equals("film3")) heroes(c, s); else if (part.equals("film4")) monsters(c, s); else if (part.equals("film5")) supers(c, s); else if (part.equals("film8")) attacks(c, s); else if (part.equals("film9")) howto(c, s); else if (part.equals("film11")) games(c, s); else pad(c, s); }
+			if (part.equals("film12")) own(c, s); else if (part.equals("film13")) sights(c, s, m); else if (part.equals("film14")) { to(c, s, "minecraft:overworld", new Vec3(-15831 + 191.5, 68, -4331 + 225.5), 9); PadTest.gym(c, s, new net.minecraft.core.BlockPos(-15831 + 185, 69, -4331 + 225)); } else if (part.equals("film16")) { to(c, s, "minecraft:overworld", new Vec3(-15831 + 191.5, 68, -4331 + 225.5), 9); room(c, s, new BlockPos(-15831 + 185, 69, -4331 + 225)); } else if (part.equals("film15")) { to(c, s, "minecraft:overworld", new Vec3(-15831 + 277.5, 68, -4331 + 225.5), 9); PadTest.tanks(c, s, new net.minecraft.core.BlockPos(-15831 + 185, 69, -4331 + 225)); } else if (part.equals("film1")) stage(c, s, m.get("cell_arena")); else if (part.equals("film2")) places(c, s, m); else if (part.equals("film6")) planet(c, s); else if (part.equals("film10")) lessons(c, s); else { floor(c, s, m.get("cell_arena")); if (part.equals("film3")) heroes(c, s); else if (part.equals("film4")) monsters(c, s); else if (part.equals("film5")) supers(c, s); else if (part.equals("film8")) attacks(c, s); else if (part.equals("film9")) howto(c, s); else if (part.equals("film11")) games(c, s); else pad(c, s); }
 			Files.createDirectories(OUT); Files.writeString(OUT.resolve("sounds-" + part + ".tsv"), SOUNDS); System.out.println("[DBC-TEST] NEW PART PASSED");
 		} catch (java.io.IOException e) { throw new RuntimeException(e); }
 	}
@@ -209,6 +209,33 @@ final class Film {
 			System.out.println("[DBC-TEST] ok: film shadow");
 		}
 	}
+	/** The gravity room: the machine's page, the punches, the laps, and the drone from the side and through the player's eyes. */
+	private static void room(ClientGameTestContext c, TestServerContext s, BlockPos at) {
+		s.runCommand("gamemode survival @p"); hero(s); bag(s); s.runCommand("effect give @p minecraft:saturation 1000 5 true"); edit(s, x -> { x.attrs = new int[] {400, 400, 400, 400, 1000, 400}; x.fill(); }); Vec3 mid = new Vec3(at.getX() + 0.5, at.getY() - 1, at.getZ() + 0.5); c.getInput().resizeWindow(W, H); c.waitTicks(5);
+		s.runOnServer(m -> player(m).teleportTo(mid.x + 3.2, mid.y, mid.z)); c.waitTicks(20); look(c, Vec3.atCenterOf(at)); view(c, CameraType.FIRST_PERSON); hud(c, true); c.waitTicks(5);
+		shoot(c, "gr1", 0, 14, null, null); c.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT); shoot(c, "gr1", 14, 26, null, null); c.clickScreenButton("Right for me"); shoot(c, "gr1", 40, 50, null, null);
+		System.out.println("[DBC-TEST] ok: film pull " + s.computeOnServer(m -> dbcport.Worlds.gravity(player(m)))); c.clickScreenButton("Punches"); c.waitTicks(5); hud(c, false);
+		s.runOnServer(m -> player(m).teleportTo(mid.x + 4.5, mid.y, mid.z + 1)); c.waitTicks(5); c.getInput().lookAt(-60F, 0F); Vec3 me = mid.add(4.5, 0, 1);
+		var pos = orbit(me.add(0, 1.3, 0), 3.4, 0.3, 75, 0.45); var see = still(me.add(0, 1.0, 0)); settle(c, pos, see, 10);
+		for (int i = 0; i < 110; i++) { if (i % 9 == 0) c.getInput().pressKey(o -> o.keyAttack); shoot(c, "gr2", i, 1, pos, see); } System.out.println("[DBC-TEST] ok: film punches " + lesson(s));
+		gym(c, 1); s.runOnServer(m -> player(m).teleportTo(mid.x + 5.5, mid.y, mid.z)); c.waitTicks(8); Vec3[] a = {me, me}; pos = still(mid.add(-6.2, 3.4, 5.2)); settle(c, pos, still(me.add(0, 1, 0)), 8); c.getInput().holdKey(o -> o.keyUp); c.getInput().holdKey(o -> o.keySprint);
+		for (int i = -20; i < 120; i++) {
+			Vec3 q = c.computeOnClient(m -> m.player.position()); double w = Math.atan2(q.z - mid.z, q.x - mid.x) + 0.45; look(c, new Vec3(mid.x + Math.cos(w) * 5.6, q.y + 1.6, mid.z + Math.sin(w) * 5.6)); a[0] = a[1]; a[1] = a[1].lerp(q.add(0, 1, 0), 0.3); Vec3 a0 = a[0], a1 = a[1]; int k = i; if (i < 0) c.waitTick(); else shoot(c, "gr3", i, 1, pos, t -> a0.lerp(a1, t - k));
+		}
+		c.getInput().releaseKey(o -> o.keySprint); c.getInput().releaseKey(o -> o.keyUp); System.out.println("[DBC-TEST] ok: film laps " + lesson(s));
+		gym(c, 2); s.runOnServer(m -> player(m).teleportTo(mid.x + 4.5, mid.y, mid.z)); c.waitTicks(8); Vec3[] v = {null, null, null, null}; int rest = 0, eyes = -1, over = 0;
+		for (int i = 0; i < 1400 && over < 30; i++) {
+			Vec3 b = s.computeOnServer(m -> { var p = player(m); return p.level().getEntitiesOfClass(dbcport.KiProjectile.class, p.getBoundingBox().inflate(3), k -> !(k.getOwner() instanceof net.minecraft.server.level.ServerPlayer)).stream().findFirst().map(net.minecraft.world.entity.Entity::position).orElse(null); });
+			Vec3 e = c.computeOnClient(m -> m.level.getEntitiesOfClass(net.minecraft.world.entity.Display.ItemDisplay.class, m.player.getBoundingBox().inflate(14)).stream().findFirst().map(net.minecraft.world.entity.Entity::position).orElse(null)); Vec3 q = c.computeOnClient(m -> m.player.position());
+			rest--; if (b != null && rest <= 0 && b.distanceTo(q.add(0, 1.6, 0)) < 2.6) { rest = 14; look(c, b); c.getInput().pressKey(o -> o.keyAttack); } else if (e != null && rest < 6) look(c, e); edit(s, x -> x.body = x.maxBody());
+			if (e != null) { Vec3 d = e.subtract(q).horizontal().normalize(), side = new Vec3(-d.z, 0, d.x), to = q.add(d.scale(-2.6)).add(side.scale(1.7)).add(0, 2.1, 0), on = q.add(e).scale(0.5).add(0, 0.6, 0); if (v[1] == null) { v[1] = to; v[3] = on; } v[0] = v[1]; v[2] = v[3]; v[1] = v[1].lerp(to, 0.12); v[3] = v[3].lerp(on, 0.2); }
+			if (v[1] == null) { c.waitTick(); continue; } Vec3 p0 = v[0] == null ? v[1] : v[0], p1 = v[1], a0 = v[2] == null ? v[3] : v[2], a1 = v[3]; int k = i, done = lesson(s);
+			if (i < 200) { shoot(c, "gr4", i, 1, t -> p0.lerp(p1, t - k), t -> a0.lerp(a1, t - k)); continue; }
+			if (i == 200) { view(c, CameraType.FIRST_PERSON); hud(c, true); } if (done < 0) over++; if (eyes < 0 && (done >= 9 || done < 0)) eyes = i; if (eyes < 0) c.waitTick(); else shoot(c, "gr5", i - eyes, 1, null, null);
+		}
+		System.out.println("[DBC-TEST] ok: film drone " + lesson(s) + " tp " + data(s).tp);
+	}
+	private static void gym(ClientGameTestContext c, int n) { c.runOnClient(m -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new dbcport.ActionPayload(dbcport.ActionPayload.GRAVITY, -1 - n))); c.waitTicks(4); }
 	private static final java.util.Set<Object> picked = new java.util.HashSet<>();
 	/** The planet from the air, from below, and Whis's lesson. */
 	private static void planet(ClientGameTestContext c, TestServerContext s) {
@@ -234,7 +261,7 @@ final class Film {
 	}
 	/** Puts the player there and waits until the land for that many chunks around has been made and drawn. */
 	private static void go(ClientGameTestContext c, TestServerContext s, Vec3 v, int r) {
-		s.runCommand("tp @p " + v.x + " " + v.y + " " + v.z); view(c, CameraType.FIRST_PERSON);
+		s.runCommand("execute as @p at @s run tp @s " + v.x + " " + v.y + " " + v.z); view(c, CameraType.FIRST_PERSON);
 		for (int i = 0; i < 120 && !c.computeOnClient(m -> { int a = (int) v.x >> 4, b = (int) v.z >> 4; for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) if (!m.level.getChunkSource().hasChunk(a + x, b + z)) return false; return true; }); i++) { c.waitTicks(20); try { Thread.sleep(200); } catch (InterruptedException e) { throw new RuntimeException(e); } } c.waitTicks(60);
 	}
 	private static void far(ClientGameTestContext c, String name, DoubleFunction<Vec3> pos, DoubleFunction<Vec3> at, int ticks) {
@@ -287,6 +314,26 @@ final class Film {
 		}
 	}
 
+	/** Every building on the drawn map and in the other worlds, for the video that shows them all. */
+	private static void sights(ClientGameTestContext c, TestServerContext s, java.util.Map<String, BlockPos> m) {
+		s.runCommand("gamemode spectator @p"); hud(c, false); c.runOnClient(q -> { q.options.renderDistance().set(24); q.options.simulationDistance().set(5); q.options.broadcastOptions(); }); System.out.println("[DBC-TEST] sites " + m);
+		String over = "minecraft:overworld", namek = "dbcport:namek", other = "dbcport:other_world";
+		if (want("gh")) { Vec3 v = Vec3.atLowerCornerOf(m.get("goku_house")).add(18, 5, 19.5); to(c, s, over, v.add(0, 30, 0), 9); far(c, "gh", orbit(v, 33, 13, 200, 0.7), still(v), 96); }
+		if (want("kh")) { Vec3 v = Vec3.atLowerCornerOf(m.get("kame_house")).add(28.5, 11, 28); to(c, s, over, v.add(0, 30, 0), 9); far(c, "kh", orbit(v, 46, 15, 205, 0.7), still(v), 96); }
+		if (want("ca")) { Vec3 v = Vec3.atLowerCornerOf(m.get("cell_arena")).add(21.5, 4, 21.5); to(c, s, over, v.add(0, 40, 0), 9); far(c, "ca", orbit(v, 44, 20, 30, 0.7), still(v), 96); }
+		if (want("bs")) { Vec3 v = Vec3.atLowerCornerOf(m.get("babidi_ship")).add(14.5, 62, 22.5); to(c, s, over, v.add(0, 30, 0), 9); far(c, "bs", orbit(v, 30, 13, 40, 0.7), still(v), 96); }
+		if (want("lk0") || want("lk1")) { Vec3 v = new Vec3(78, 212, 42); to(c, s, over, v, 11); far(c, "lk0", glide(new Vec3(168, 88, 150), new Vec3(172, 238, 146), 96), glide(new Vec3(78, 110, 42), v, 90), 104); far(c, "lk1", orbit(v, 84, 27, 210, 0.55), still(v), 96); }
+		// The rooms of Capsule Corp (tools/make_west_city.py has their places)
+		if (want("cg") || want("ch") || want("cl") || want("ck")) { Vec3 v = new Vec3(-15831, 68, -4331); to(c, s, over, v.add(231, 60, 225), 9);
+			far(c, "cg", glide(v.add(194.5, 2.9, 229.5), v.add(193, 2.6, 221), 84), still(v.add(185.5, 1.0, 225.5)), 80); far(c, "ch", glide(v.add(269.5, 2.7, 227.5), v.add(271.5, 2.3, 222.5), 84), still(v.add(281, 1.1, 219.5)), 80);
+			far(c, "cl", glide(v.add(257, 3.8, 215), v.add(245, 3.3, 214), 84), still(v.add(246, 1.6, 201)), 80); far(c, "ck", glide(v.add(251, 20, 239), v.add(244, 19, 233), 84), still(v.add(232, 17, 219)), 80); }
+		if (want("gu")) { Vec3 v = Vec3.atLowerCornerOf(m.get("guru_house")).add(8, 5, 9.5); to(c, s, namek, v.add(0, 30, 0), 10); far(c, "gu", orbit(v, 28, 11, 215, 0.7), still(v), 96); }
+		if (want("fs")) { Vec3 v = Vec3.atLowerCornerOf(m.get("frieza_ship")).add(15, 7, 15); to(c, s, namek, v.add(0, 30, 0), 10); far(c, "fs", orbit(v, 35, 12, 215, 0.7), still(v), 96); }
+		if (want("kk0") || want("kk1")) { to(c, s, other, new Vec3(107, 230, -3718), 10); Vec3 v = new Vec3(107, 165, -3718); far(c, "kk0", orbit(v, 125, 48, 200, 0.6), still(v), 96); far(c, "kk1", glide(new Vec3(124, 211, -3699), new Vec3(96, 208, -3705), 90), still(new Vec3(106, 207, -3722)), 90); }
+		if (want("ci")) { Vec3 v = new Vec3(72, 106, 50); to(c, s, other, v.add(0, 30, 0), 11); far(c, "ci", orbit(v, 105, 42, 30, 0.6), still(v), 96); }
+	}
+	/** Like go, in any world. */
+	private static void to(ClientGameTestContext c, TestServerContext s, String world, Vec3 v, int r) { s.runCommand("execute in " + world + " run tp @p " + v.x + " " + v.y + " " + v.z); c.waitTicks(60); go(c, s, v, r); }
 	private static void places(ClientGameTestContext c, TestServerContext s, java.util.Map<String, BlockPos> m) {
 		s.runCommand("gamemode spectator @p"); hud(c, false);
 		round(c, s, "minecraft:overworld", "goku_house", Vec3.atLowerCornerOf(m.get("goku_house")).add(18, 6, 18), 34, 13, 200, 0.45);
