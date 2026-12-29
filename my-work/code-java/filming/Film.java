@@ -74,6 +74,17 @@ final class Film {
 			DoubleFunction<Vec3> at = k -> mid.add(-23 + 46 * k / 170, 1.1, -0.8); DoubleFunction<Vec3> pos = k -> at.apply(k).add(1.2, 1.3, 6.2); settle(c, pos, at, 30); shoot(c, "t1", 0, 170, pos, at);
 			s.runOnServer(m -> PlaythroughTest.player(m).level().getEntitiesOfClass(dbcport.Fighter.class, PlaythroughTest.player(m).getBoundingBox().inflate(90)).forEach(net.minecraft.world.entity.Entity::discard));
 		}
+		if (want("say") || want("say6") || want("say8")) {
+			String[] who = {"TownReporter", "TownTiger", "TownPunk", "TownGrandma", "TownMouse", "TownMonkey", "TownDoctor", "TownMechanic", "TownSheep"}; int n = 0;
+			for (String line : who) { if (!want("say") && !want("say" + n)) { n++; continue; }
+				String kind = dbcport.Town.WALKERS.entrySet().stream().filter(q -> q.getValue().equals(line)).findFirst().orElseThrow().getKey(); Vec3 spot = mid.add(n == 0 ? -15 : n == 6 ? -12 : n == 8 ? -6 : -24 + n * 6, 0, 0); float turn = n % 2 == 0 ? 14F : -14F;
+				int id = s.computeOnServer(m -> { var pl = PlaythroughTest.player(m); pl.level().getEntitiesOfClass(dbcport.Fighter.class, pl.getBoundingBox().inflate(90)).forEach(net.minecraft.world.entity.Entity::discard); var f = dbcport.Fighter.spawn(pl, kind, spot); f.setup(dbcport.Fighter.RESIDENT, -1, 1, 0, null); f.setNoAi(true); f.setYRot(turn); f.setYBodyRot(turn); f.setYHeadRot(0); return f.getId(); }); c.waitTicks(15);
+				double tall = c.computeOnClient(m -> (double) m.level.getEntity(id).getBbHeight()); double side = n % 2 == 0 ? 1 : -1;
+				DoubleFunction<Vec3> at = k -> spot.add(0, tall * 0.62, 0), pos = k -> spot.add(side * (0.9 - k * 0.012), tall * 0.8 + 0.1, 0.9 + tall * 1.35 - k * 0.012); settle(c, pos, at, 20);
+				each = k -> { float nod = (float) Math.sin(k * 0.55) * (k < 48 ? 7F : 0F), look = (float) (side * 8 + Math.sin(k * 0.17) * 5); s.runOnServer(m -> { var e = PlaythroughTest.player(m).level().getEntity(id); e.setXRot(nod); e.setYHeadRot(-look); PlaythroughTest.player(m).level().getEntitiesOfClass(dbcport.Fighter.class, e.getBoundingBox().inflate(70), q -> q.mode() == dbcport.Fighter.CITIZEN).forEach(net.minecraft.world.entity.Entity::discard); }); }; shoot(c, "say" + n, 0, 66, pos, at); each = null; System.out.println("[DBC-TEST] says " + n + " " + kind + " " + tall); n++;
+			}
+			return;
+		}
 		Vec3 cross = new Vec3(cx + 6 + 50 * 7, 68, cz + 6 + 50 * 7); s.runCommand("gamemode creative @p"); s.runCommand("effect give @p minecraft:invisibility infinite 0 true"); s.runOnServer(m -> { var pl = PlaythroughTest.player(m); pl.getAbilities().flying = true; pl.onUpdateAbilities(); }); s.runCommand("tp @p " + (cross.x - 4) + " 84 " + (cross.z - 4)); c.waitTicks(300); System.out.println("[DBC-TEST] people here: " + s.computeOnServer(m -> { var pl = PlaythroughTest.player(m); return pl.level().getEntitiesOfClass(dbcport.Fighter.class, pl.getBoundingBox().inflate(64), f -> f.mode() == dbcport.Fighter.CITIZEN).size(); }));
 		if (want("t2")) { DoubleFunction<Vec3> at = k -> cross.add(-14 + k * 0.05, 2, -7), pos = k -> cross.add(12 - k * 0.03, 5.5, 9); settle(c, pos, at, 20); shoot(c, "t2", 0, 90, pos, at); }
 		if (want("t3")) for (int n = 0; n < 3; n++) {
