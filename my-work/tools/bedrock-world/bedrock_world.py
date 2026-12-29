@@ -3,7 +3,7 @@ generates a strip, ToBedrock turns it into Bedrock's form, and the strip's Java 
 import subprocess,sys,os,shutil,time,json,glob
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')); JD='C:/Program Files/Eclipse Adoptium/jdk-25.0.4.101-hotspot/bin/'; MAP='src/main/resources/dbcport/world/map.gz'; CPUS=os.environ.get('DBC_CPUS','10'); LOW=0x4000
 note='build/world_done.json'; done=json.load(open(note)) if os.path.exists(note) else []; a,b=(int(sys.argv[1]),int(sys.argv[2])) if len(sys.argv)>2 else (-95,95)
-def java(*q): r=subprocess.run([JD+'java','-Dcpus='+str(max(2,int(CPUS)-2)),'-Xmx3G','-cp','build/tob','ToBedrock',*map(str,q)],capture_output=True,text=True,creationflags=LOW); assert r.returncode==0,r.stderr[-1500:]; return r.stdout
+def java(*q): r=subprocess.run([JD+'java','-Dcpus='+str(min(3,max(2,int(CPUS)-2))),'-Xmx3G','-cp','build/tob','ToBedrock',*map(str,q)],capture_output=True,text=True,creationflags=LOW); assert r.returncode==0,r.stderr[-1500:]; return r.stdout
 def say(*q): print(time.strftime('%H:%M:%S'),*q,flush=True)
 subprocess.run([JD+'javac','-d','build/tob','tools/ToBedrock.java'],check=True); os.makedirs('build/final',exist_ok=True)
 def quiet():
