@@ -12,9 +12,10 @@ import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 import net.minecraft.network.chat.Component;
 
 public class CharacterScreen extends Screen {
-	private static final int[] COLORS = {0x1A1A1E, 0x4A2F1B, 0x8A5A2B, 0xE8C860, 0xB8402A, 0xE8E8F0, 0x9A7BD0, 0x4A78C8, 0x3FA060, 0xE070A8};
-	private static final String[] COLOR_NAMES = {"Black", "Dark Brown", "Brown", "Blond", "Red", "White", "Lavender", "Blue", "Green", "Pink"};
-	private int race = 1, cls, hair, color, look;
+	static final int[] COLORS = {0x1A1A1E, 0x4A2F1B, 0x8A5A2B, 0xE8C860, 0xB8402A, 0xE8E8F0, 0x9A7BD0, 0x4A78C8, 0x3FA060, 0xE070A8};
+	static final String[] COLOR_NAMES = {"Black", "Dark Brown", "Brown", "Blond", "Red", "White", "Lavender", "Blue", "Green", "Pink"};
+	private int race = 1, cls, look;
+	int hair, color;
 	private boolean sheet;
 	private PlayerData shown;
 	public CharacterScreen() { super(Component.translatable("dbcport.character")); }
@@ -34,11 +35,11 @@ public class CharacterScreen extends Screen {
 		if (!sheet) {
 			addRenderableWidget(Button.builder(Component.literal("Race: " + Formulas.RACES[race]), b -> { race = (race + 1) % Formulas.RACES.length; look = 0; rebuildWidgets(); }).bounds(l + 110, t + 24, 180, 20).build());
 			addRenderableWidget(Button.builder(Component.literal("Class: " + Formulas.CLASSES[cls]), b -> { cls = (cls + 1) % 3; rebuildWidgets(); }).bounds(l + 110, t + 48, 180, 20).build());
-			if (race < 3) hairButtons(l + 110, l + 110, t + 72, 180); else for (int i = 0; i < 6; i++) bodyButton(i, l + 110 + i % 2 * 91, t + 71 + i / 2 * 18, 89, 17);
+			if (race < 3) hairButton(l + 110, t + 84, 180); else for (int i = 0; i < 6; i++) bodyButton(i, l + 110 + i % 2 * 91, t + 71 + i / 2 * 18, 89, 17);
 			addRenderableWidget(Button.builder(Component.translatable("dbcport.create"), b -> { DbcPortClient.send(ActionPayload.CREATE, race * 3 + cls); if (race < 3) sendHair(); if (look != 0) DbcPortClient.send(ActionPayload.LOOK, look); }).bounds(l + 110, t + 146, 180, 20).build());
 			return;
 		}
-		if (shown.race < 3) hairButtons(l + 150, l + 225, t + 151, 71); else { look = shown.look; bodyButton(0, l + 150, t + 151, 71, 20); bodyButton(5, l + 225, t + 151, 71, 20); }
+		if (shown.race < 3) hairButton(l + 150, t + 151, 146); else { look = shown.look; bodyButton(0, l + 150, t + 151, 71, 20); bodyButton(5, l + 225, t + 151, 71, 20); }
 		int cost = Formulas.attributeCost(shown.attrs);
 		for (int i = 0; i < 6; i++) {
 			int a = i;
@@ -60,16 +61,14 @@ public class CharacterScreen extends Screen {
 		Button b = addRenderableWidget(Button.builder(Component.literal(max ? "Racial Skill maxed" : "Racial Skill +1 (" + Formulas.skillCost(shown.race, shown.skill) + " TP)"), x -> DbcPortClient.send(ActionPayload.SKILL, 0)).bounds(l + 150, t + 128, 146, 20).build());
 		b.active = !max && shown.tp >= Formulas.skillCost(shown.race, shown.skill);
 	}
-	private void hairButtons(int x, int x2, int y, int w) {
-		int y2 = x == x2 ? y + 24 : y;
-		Button c = Button.builder(Component.literal(sheet ? COLOR_NAMES[color] : "Colour: " + COLOR_NAMES[color]), b -> { color = (color + 1) % COLORS.length; hairChanged(); }).bounds(x2, y2, w, 20).build();
-		addRenderableWidget(Button.builder(Component.literal(hair < 0 ? "Hair: None" : "Hair: " + (hair + 1)), b -> { hair = hair + 1 >= Hair.PRESETS.size() ? -1 : hair + 1; hairChanged(); }).bounds(x, y, w, 20).build());
-		c.active = hair >= 0; addRenderableWidget(c);
-	}
+	/** The hair has a page of its own, and only the races with hair get to it. */
+	private void hairButton(int x, int y, int w) { addRenderableWidget(Button.builder(Component.literal(sheet ? "Hairstyle" : "Hairstyle: " + Hair.name(hair)), b -> minecraft.gui.setScreen(new HairScreen(this))).bounds(x, y, w, 20).build()); }
+	void chooseHair(int style, int c) { hair = style; color = c; if (sheet) sendHair(); }
+	/** Shows the chosen hair on the figure, on the character page of a finished character too. */
+	void previewHair() { PlayerData d = sheet ? data().copy() : PlayerData.create(race, cls); d.hair = hair; d.hairColor = COLORS[color]; if (!sheet) d.look = look; Looks.preview = d; }
 	private void bodyButton(int part, int x, int y, int w, int h) {
 		int r = sheet ? shown.race : race; addRenderableWidget(Button.builder(Component.literal(RaceSkin.PARTS[part] + " " + (RaceSkin.get(r, look, part) + 1)), b -> { look = RaceSkin.next(r, look, part); if (sheet) DbcPortClient.send(ActionPayload.LOOK, look); rebuildWidgets(); }).bounds(x, y, w, h).build());
 	}
-	private void hairChanged() { if (sheet) sendHair(); rebuildWidgets(); }
 	private void sendHair() { DbcPortClient.send(ActionPayload.HAIR, ActionPayload.hair(hair, COLORS[color])); }
 	int race() { return sheet ? data().race : race; }
 	int look() { return look; }

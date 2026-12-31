@@ -83,7 +83,7 @@ public final class Pad {
 		if (mc.gui.overlay() != null) return;
 		if (mc.gui.screen() == null) {
 			if (mc.player == null || mc.isPaused()) return;
-			float r = (float) Math.hypot(rx, ry); if (r > 0) { double v = Math.pow(r, 0.8) * 1250 * PadOptions.speed * dt; mc.player.turn(rx * v, ry * v * 0.75 * (PadOptions.invert ? -1 : 1)); }
+			float r = (float) Math.hypot(rx, ry); if (r > 0 && LockOn.target() == null) { double v = Math.pow(r, 0.8) * 1250 * PadOptions.speed * dt; mc.player.turn(rx * v, ry * v * 0.75 * (PadOptions.invert ? -1 : 1)); }
 		} else if ((lx != 0 || ly != 0) && !Keys.open && !(mc.gui.screen() instanceof PadGame)) {
 			Window w = mc.getWindow(); double v = Math.hypot(lx, ly) * w.getScreenHeight() * 1.1 * dt; MouseHandlerAccessor m = (MouseHandlerAccessor) mc.mouseHandler; point(mc, m.dbcport$x() + lx * v, m.dbcport$y() + ly * v);
 		}
@@ -150,7 +150,7 @@ public final class Pad {
 		if (plain) {
 			if (step(EAST) && (held[EAST] == 1 || held[EAST] % 6 == 0)) tap(DbcPortClient.BLAST);
 			if (hit(UP)) tap(o.keyInventory); if (step(DOWN)) tap(o.keyDrop); int slot = p.getInventory().getSelectedSlot(); if (step(RIGHT)) p.getInventory().setSelectedSlot((slot + 1) % 9); if (step(LEFT)) p.getInventory().setSelectedSlot((slot + 8) % 9);
-			if (hit(RS)) tap(DbcPortClient.LOCK); if (hit(LS) && !flying(p) && !ride) sneak = !sneak;
+			if (hit(RS)) tap(DbcPortClient.LOCK);
 			// Jump twice to fly, as in Xenoverse. Creative players keep the game's own way.
 			if (hit(SOUTH)) { if (air < 11 && !p.getAbilities().mayfly && !ride && !p.isInWater() && !p.isFallFlying() && d.created()) { FlightControl.toggle(p); air = 99; } else air = 0; }
 			if (hit(BACK)) { mc.gui.setScreen(new PadScreen(0)); return; }
@@ -162,6 +162,8 @@ public final class Pad {
 	}
 	/** Which place in the set each face button has: A, B, X, Y. */
 	private static final int[] FACE = {0, 1, 2, 3};
+	/** The right stick, sideways: while locked on it takes the next opponent. */
+	static float lookX() { return pad == 0 || shown != null ? 0 : rx; }
 	/** The guard, held on the right shoulder button. */
 	static boolean guard() { return down[RB] && !down[LT] && !down[RT] && shown == null && !Minecraft.getInstance().player.isPassenger(); }
 	/** Guarding and pushing the stick: a step to that side. */
@@ -170,7 +172,7 @@ public final class Pad {
 	/** Called after the game has read the movement keys. Gives {forward, left} or null. */
 	public static float[] move() { return pad == 0 || shown != null || lx == 0 && ly == 0 ? null : new float[] {-ly, -lx}; }
 	public static boolean jump() { return !SkillControl.quiet() && shown == null && down[SOUTH] && !down[LT] && !down[RT]; }
-	public static boolean sneak(LocalPlayer p) { return shown == null && (sneak || down[LS] && !down[LT] && (flying(p) || p.isPassenger())); }
+	public static boolean sneak(LocalPlayer p) { return shown == null && down[LS] && !down[LT]; }
 	public static boolean boost() { return shown == null && down[LB] && !down[LT]; }
 	public static boolean boostFlight(LocalPlayer p) { return boost() && dbcport.Flight.mode(p) != 0; }
 

@@ -2,6 +2,7 @@ package dbcport.client.mixin;
 
 import dbcport.DbcPort;
 import dbcport.client.KiRenderer;
+import dbcport.client.Moves;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.player.PlayerModel;
@@ -22,10 +23,17 @@ abstract class PlayerModelMixin extends HumanoidModel<AvatarRenderState> {
 		if (fly > 0 && pose == DbcPort.POSE_NONE) {
 			rightLeg.xRot = 0.12F * fly; leftLeg.xRot = fly >= 3 ? 0.1F : 0.35F;
 			if (fly >= 3) { set(rightArm, 0.15F, 0F, 0.12F); set(leftArm, 0.15F, 0F, -0.12F); head.xRot = -1.2F; }
-			else { set(rightArm, 0.25F, 0F, 0.3F); set(leftArm, 0.25F, 0F, -0.3F); }
+			else { Float w = s.getData(KiRenderer.WAY); head.xRot -= (float) Math.toRadians((fly - 1) * 40 * (w == null ? 1 : Math.clamp(w, -0.5F, 1F))); set(rightArm, 0.25F, 0F, 0.3F); set(leftArm, 0.25F, 0F, -0.3F); }
 		}
-		if (pose == DbcPort.POSE_GUARD) { set(rightArm, -1.75F, -0.75F, 0F); set(leftArm, -1.55F, 0.75F, 0F); }
-		else if (pose == DbcPort.POSE_RAISE) { set(rightArm, -2.95F, 0F, 0.2F); set(leftArm, -2.95F, 0F, -0.2F); }
+		// Locked on and on foot: real steps backwards (a foot is lifted while it swings back) and to the side (the legs open and close)
+		Float way = s.getData(KiRenderer.WAY), side = s.getData(KiRenderer.SIDE); float mv = Math.min(1, s.walkAnimationSpeed * 1.6F), ph = s.walkAnimationPos * 0.6662F;
+		if (fly == 0 && way != null && side != null && mv > 0.05F && !s.isPassenger && s.swimAmount == 0) {
+			float sin = (float) Math.sin(ph), cos = (float) Math.cos(ph);
+			if (way < -0.35F) { rightLeg.xRot = 0.52F * cos * mv; leftLeg.xRot = -rightLeg.xRot; rightLeg.y -= 1.6F * Math.max(0, -sin) * mv; leftLeg.y -= 1.6F * Math.max(0, sin) * mv; }
+			else if (Math.abs(side) > 0.5F && way < 0.5F) { float open = 0.07F + 0.21F * (0.5F + 0.5F * cos) * mv; rightLeg.xRot = 0.14F * cos * mv; leftLeg.xRot = -rightLeg.xRot; rightLeg.zRot = open; leftLeg.zRot = -open; rightLeg.y -= 1.4F * Math.max(0, sin) * mv; leftLeg.y -= 1.4F * Math.max(0, -sin) * mv; }
+		}
+		float[] move = s.getData(Moves.MOVE); if (move != null) Moves.show(move, head, body, rightArm, leftArm, rightLeg, leftLeg, fly > 0 ? 0 : mv);
+		if (pose == DbcPort.POSE_RAISE) { set(rightArm, -2.95F, 0F, 0.2F); set(leftArm, -2.95F, 0F, -0.2F); }
 		else if (pose == DbcPort.POSE_READY) { set(rightArm, -1.2F + head.xRot, -0.45F + head.yRot, 0F); set(leftArm, -1.2F + head.xRot, 0.45F + head.yRot, 0F); rightLeg.xRot = 0.3F; leftLeg.xRot = -0.3F; }
 		// The Fusion Dance: steps towards each other with the arms swinging over, a wave away with a lifted knee, then the fingertips meet
 		if (pose >= DbcPort.POSE_DANCE && pose < DbcPort.POSE_DANCE + 6) {

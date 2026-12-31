@@ -1,0 +1,55 @@
+package dbcport.client;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonParser;
+import dbcport.DbcPort;
+import dbcport.Melee;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
+
+/** The fighting moves (my wish): five punches in a row, two rushes and the block. The keys are written down once for both versions, in the Bedrock version's moves.py. */
+public final class Moves {
+	private Moves() {}
+	/** What one frame shows: 0-2 right arm, 3-5 left arm, 6 twist of the chest, 7-9 right leg, 10-12 left leg, 13 head, 14 lean, 15 how much of it (0 to 1). */
+	public static final RenderStateDataKey<float[]> MOVE = RenderStateDataKey.create(() -> "dbcport move");
+	private record Move(float to, float len, float[][] keys) {}
+	private static final Move[] ALL = load();
+	private static final class Seen { int move, pose; float since = -99, up = -99; }
+	private static final Map<UUID, Seen> SEEN = new HashMap<>();
+	private static Move[] load() {
+		try (var in = new InputStreamReader(Moves.class.getResourceAsStream("/assets/dbcport/moves.json"), StandardCharsets.UTF_8)) {
+			JsonArray a = JsonParser.parseReader(in).getAsJsonArray(); Move[] out = new Move[a.size()];
+			for (int i = 0; i < out.length; i++) { var o = a.get(i).getAsJsonObject(); JsonArray k = o.getAsJsonArray("keys"); float[][] f = new float[k.size()][]; for (int j = 0; j < f.length; j++) { JsonArray r = k.get(j).getAsJsonArray(); f[j] = new float[r.size()]; for (int n = 0; n < f[j].length; n++) f[j][n] = r.get(n).getAsFloat(); } out[i] = new Move(o.get("to").getAsFloat(), o.get("len").getAsFloat(), f); }
+			return out;
+		} catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
+	}
+	/** The move of this player at this moment, or null. */
+	public static float[] now(Player p, float pt) {
+		if (SEEN.size() > 64) SEEN.clear(); Seen s = SEEN.computeIfAbsent(p.getUUID(), k -> { Seen n = new Seen(); n.move = Melee.move(p); return n; }); float t = p.tickCount + pt; int m = Melee.move(p), pose = DbcPort.pose(p);
+		if (s.since > t || s.up > t) s.since = s.up = -99; // a new life starts to count again
+		if (m != s.move) { s.move = m; s.since = t; } if (pose != s.pose) { if (pose == DbcPort.POSE_GUARD) s.up = t; s.pose = pose; }
+		if (DbcPort.busy(pose)) return null; int k = m & 15; float age = t - s.since; if (k > 0 && k < ALL.length && age < (k == Melee.GUARD_HIT && pose == DbcPort.POSE_GUARD ? ALL[k].to : ALL[k].len)) return at(ALL[k], age);
+		return pose == DbcPort.POSE_GUARD ? at(ALL[Melee.GUARD], t - s.up) : null;
+	}
+	private static float[] at(Move m, float age) {
+		float[] out = new float[16]; float[][] k = m.keys; int i = 0; while (i < k.length - 1 && k[i + 1][0] <= age) i++; float[] a = k[i], b = k[Math.min(i + 1, k.length - 1)]; float f = b[0] > a[0] ? Math.clamp((age - a[0]) / (b[0] - a[0]), 0F, 1F) : 0;
+		for (int n = 0; n < 15; n++) out[n] = Mth.lerp(f, a[n + 1], b[n + 1]); out[15] = m.len == 0 || age <= m.to ? 1 : Math.max(0, 1 - (age - m.to) / (m.len - m.to)); return out;
+	}
+	/** Arms and chest turn as one, as the bones of the Bedrock version do; walking legs go on walking. */
+	public static void show(float[] v, ModelPart head, ModelPart body, ModelPart right, ModelPart left, ModelPart rightLeg, ModelPart leftLeg, float walks) {
+		float w = v[15], stand = w * (1 - walks), b = rad(v[6]); body.yRot = Mth.lerp(w, body.yRot, b); arm(right, v, 0, -5, b, w); arm(left, v, 3, 5, b, w); leg(rightLeg, v, 7, stand); leg(leftLeg, v, 10, stand); head.xRot += rad(v[13]) * w;
+	}
+	private static void arm(ModelPart p, float[] v, int at, float x, float twist, float w) {
+		var e = new org.joml.Quaternionf().rotationY(twist).rotateZYX(rad(v[at + 2]), rad(v[at + 1]), rad(v[at])).getEulerAnglesZYX(new org.joml.Vector3f());
+		p.xRot = Mth.rotLerpRad(w, p.xRot, e.x); p.yRot = Mth.rotLerpRad(w, p.yRot, e.y); p.zRot = Mth.rotLerpRad(w, p.zRot, e.z); p.x = Mth.lerp(w, p.x, (float) Math.cos(twist) * x); p.z = Mth.lerp(w, p.z, (float) -Math.sin(twist) * x);
+	}
+	private static void leg(ModelPart p, float[] v, int at, float w) { p.xRot = Mth.lerp(w, p.xRot, rad(v[at])); p.yRot = Mth.lerp(w, p.yRot, rad(v[at + 1])); p.zRot = Mth.lerp(w, p.zRot, rad(v[at + 2])); }
+	private static float rad(float d) { return d * Mth.DEG_TO_RAD; }
+}

@@ -8,6 +8,17 @@ public final class StoryAccess {
 	public static void count(ServerPlayer p, int n) { Story.count(p, 0, n); }
 	/** One due moment of the wild spawner. */
 	public static void wild(ServerPlayer p, int every) { p.tickCount += every - Math.floorMod(p.tickCount + p.getId(), every); Wild.around(p); }
+	/** The story as if all but the last mission, or all of it, were done. */
+	public static void story(ServerPlayer p, boolean all) { StoryData d = new StoryData().copy(); for (var a : Story.SAGAS) d.progress.add(a.missions().size()); if (!all) d.progress.set(d.progress.size() - 1, d.progress.getLast() - 1); Story.set(p, d); if (d.finished() != all) throw new AssertionError("finished"); }
+	/** Due moments of the spawner for bands, without the rest between two of them. @return the size of the first band that came, 0 for none */
+	public static int raids(ServerPlayer p, int tries) { for (int i = 0; i < tries; i++) { Wild.NEXT.remove(p.getUUID()); wild(p, 600); int n = bands(p).size(); if (n > 0) return n; } return 0; }
+	public static List<Wild> bands(ServerPlayer p) { return p.level().getEntitiesOfClass(Wild.class, p.getBoundingBox().inflate(128), w -> w.band() != null && w.isAlive()); }
+	public static void ready(net.minecraft.world.entity.LivingEntity e) { try { for (Class<?> k = e.getClass(); k != null; k = k.getSuperclass()) for (var f : k.getDeclaredFields()) if (f.getName().equals("invulnerableTime")) { f.setAccessible(true); f.setInt(e, 0); } } catch (ReflectiveOperationException x) { throw new AssertionError(x); } }
+	public static boolean angry(Wild w) { return w.mood() > 0; }
+	public static String mood(Wild w) { return "angry " + w.mood() + " path " + !w.getNavigation().isDone(); }
+	/** Old saved progress, read as the game reads it. */
+	public static StoryData old(int saga, List<Integer> progress) { var o = new com.google.gson.JsonObject(); o.addProperty("saga", saga); o.addProperty("alignment", 100); o.addProperty("active", true); o.addProperty("original_strength", false); var a = new com.google.gson.JsonArray(); progress.forEach(a::add); o.add("progress", a); o.add("counts", new com.google.gson.JsonArray()); return StoryData.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, o).getOrThrow(); }
+	public static StoryData again(StoryData d) { return StoryData.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, StoryData.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, d).getOrThrow()).getOrThrow(); }
 	/** Why the spawner refuses: how often each condition fails in 300 tries. */
 	public static String why(ServerPlayer p) {
 		var l = p.level(); var r = p.getRandom(); int chunk = 0, low = 0, wet = 0, list = 0, tight = 0, fine = 0; String at = "";
@@ -35,4 +46,5 @@ public final class StoryAccess {
 	}
 	/** As if the player had been in the Time Chamber for almost the whole day it allows. */
 	public static void almostOut(net.minecraft.server.level.ServerPlayer p) { p.setAttached(Worlds.INSIDE, 23990); }
+	public static void hold(net.minecraft.world.entity.Entity e, int ticks) { Fighter.hold(e, ticks, true); }
 }

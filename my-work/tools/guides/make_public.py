@@ -83,14 +83,33 @@ for n in('training_grips','clean_sheets','dried_sardine','garden_shears'): put(A
 put(P+'tools/training_text.json','training-items'); put(A+'models/item/training_drone.json','training-items')
 # ---- code: what the original does not have ----
 J=dict((os.path.basename(f)[:-5],f) for f in glob.glob(P+'src/**/*.java',recursive=True))
-for d,l in {'ki-clash':'Clash ClashCamera CameraMixin ClashTest','map-and-worlds':'WorldMap WorldMaker SeedSearch WorldTypeMixin','controller':'Pad PadOptions PadScreen PadGame KeyMappingAccessor MouseHandlerAccessor MouseHandlerMixin KeyboardInputMixin PadTest','fusion-and-training':'Fusion Training PlayerNameMixin','gun':'GunArmMixin','pages':'CharacterScreen FreeScreen GravityScreen GroupScreen LookScreen SkillScreen StoryScreen WishScreen','player':'HandMixin PlayerModelMixin AbstractClientPlayerMixin ServerGamePacketListenerMixin','filming':'Film FilmCamera FilmCameraMixin FilmClockMixin FilmSkinMixin DragonBallsAccess FusionAccess StoryAccess'}.items():
+for d,l in {'ki-clash':'Clash ClashCamera CameraMixin ClashTest','map-and-worlds':'WorldMap WorldMaker SeedSearch WorldTypeMixin','controller':'Pad PadOptions PadScreen PadGame KeyMappingAccessor MouseHandlerAccessor MouseHandlerMixin KeyboardInputMixin PadTest','fusion-and-training':'Fusion Training PlayerNameMixin','gun':'GunArmMixin','pages':'CharacterScreen FreeScreen GravityScreen GroupScreen LookScreen SkillScreen StoryScreen WishScreen','fighting':'Melee Moves RushHook','lock-on':'LockOn','town':'Town','player':'LocalPlayerMixin HandMixin PlayerModelMixin AbstractClientPlayerMixin ServerGamePacketListenerMixin','filming':'Film FilmCamera FilmCameraMixin FilmClockMixin FilmSkinMixin DragonBallsAccess FusionAccess StoryAccess'}.items():
     for n in l.split(): put(J[n],'code-java/'+d)
+# ---- our own mechanics of the Bedrock version, cut out of the big script by their first and last lines ----
+put(A+'moves.json','code-java/fighting')
+for n in('moves','wind','hudui'): put('dbc-bedrock/%s.py'%n,'bedrock-mechanics')
+def cut(src,out,head,*spans):
+    t=open(src,encoding='utf8').read().replace('\r\n','\n'); o=[head]
+    for a,b in spans:
+        assert t.count(a)==1 and t.count(b)>=1,(a,b); i=t.index(a); j=t.index(b,i); o.append(t[i:j].rstrip()+'\n')
+    os.makedirs(O+'/bedrock-mechanics',exist_ok=True); open(O+'/bedrock-mechanics/'+out,'w',encoding='utf8',newline='\n').write('\n'.join(o))
+JS='dbc-bedrock/src/main.js'; NOTE=' Cut out of a bigger script: the helpers it calls are not here, so it does not run alone.\n'
+cut(JS,'fighting.js','// Five punches in a row, the rush, vanishing by a guard at the last moment, and showing the moves.'+NOTE,('/** Not in the original (Java: Melee.java','function melee('),('/** Locked on, a pose is played','function pose('),('/** One of the fighting moves','/** Dash (Skills.tick)'))
+cut(JS,'ki-clash.js','// Two strong attacks that meet push each other.'+NOTE,('// ---- Ki clashes','// ---- Forms ----'))
+cut(JS,'lock-on.js','// Lock on: camera, marker, and the fighter who always faces the opponent.'+NOTE,('// ---- Lock on (the user','// ---- Fighting with empty hands'))
+cut(JS,'controller.js','// LT and the buttons, as far as an add-on can learn of them.'+NOTE,('/** LT held, laid out after','const PADS ='),('/** Every tick: the unseen item goes','/** What Java has on LT'))
+cut('dbc-bedrock/looks.py','facing_and_moves.py','# The drawn figure faces the opponent, walks and flies backwards, and the moves of moves.py as Bedrock animations.'+NOTE.replace('\n','')+'\n',('# Locked on (the user','for k_ in('),('def leanl_(e','POSE={k:q for k,q in POSE.items() if q}'))
+# work notes that mean nothing to a reader
+for f in glob.glob(O+'/bedrock-mechanics/*')+[q for d in('fighting','lock-on','town') for q in glob.glob(O+'/code-java/'+d+'/*.java')]:
+    t=open(f,encoding='utf8',newline='').read(); t=re.sub(r"(?:the )?user's (?:request|wish)",'my wish',t).replace(', asked for by the user:',':'); open(f,'w',encoding='utf8',newline='').write(t)
 # ---- tools ----
 for n in('ToBedrock.java','bedrock_table.py','bedrock_check.py','bedrock_world.py','bedrock_finish.py','bds.py','ldb.py','world_server.py','gt.sh','snap.sh','preview_building.py','extract_extra.py'): put(P+'tools/'+n,'tools/bedrock-world' if n[-3:]!='.sh' and n not in('preview_building.py','extract_extra.py') else 'tools/port')
-for n in('build.py','faces.py','looks.py','arms.py','pack_icon.py','src/pack_icon.png','test/check.py','test/draw.py','test/fake.mjs','test/server.py','test/server/driver.js','test/server/ui.js'): put('dbc-bedrock/'+n,'tools/bedrock-add-on')
+for n in('build.py','looks.py'): put('guides/frozen/'+n,'tools/bedrock-add-on') # since 30 December the working copies hold movements of the original (tail, aura): the older public ones stay
+for n in('faces.py','arms.py','pack_icon.py','src/pack_icon.png','test/check.py','test/draw.py','test/fake.mjs','test/server.py','test/server/driver.js','test/server/ui.js'): put('dbc-bedrock/'+n,'tools/bedrock-add-on')
 for n in('edit','howto','howto_tall','padframes','sfx','sheet','shorts','thumb','thumb-v1','thumb-v2','thumb-old','own','own_parade','own_people','own_tall','places_tall','gravity_tall','people_tall','say_tall'): put('showcase/%s.py'%n,'tools/videos')
 for n in('film','filmhidden','filmqueue','film_when_closed','parthidden'): put('helper-scripts/%s.sh'%n,'tools/videos')
 put('helper-scripts/hidden.py','tools/videos'); put('showcase/howto/Titles.md','tools/videos'); put('showcase/shorts-new.md','tools/videos')
 for n in('make_guides','pictures','origin','origin_list','make_public'): put('guides/%s.py'%n,'tools/guides')
 t=open('guides/text/my-work/README.md',encoding='utf8').read().replace('@N@',str(len(own))).replace('@L@',str(len(left))); open(O+'/README.md','w',encoding='utf8',newline='\n').write(t)
+import subprocess; subprocess.run([sys.executable,'guides/villains_public.py',sys.argv[1]],check=True)
 print(sum(len(f) for _,_,f in os.walk(O)),'files,',sum(os.path.getsize(f) for f in glob.glob(O+'/**/*',recursive=True) if os.path.isfile(f))//2**20,'MB')

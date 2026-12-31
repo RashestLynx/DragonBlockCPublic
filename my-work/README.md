@@ -16,7 +16,8 @@ This is an unofficial fan project, not made or approved by JinGames, Mojang or t
 | [villains](villains) | Ten villains of my own in two gangs, and the second forms of their leaders |
 | [stories](stories) | The texts of eight new sagas |
 | [training-items](training-items) | Pictures and texts for Whis's training, and the training drone of the gravity room |
-| [code-java](code-java) | Ki clashes, controller, map, fusion, menu pages, the straight gun, filming |
+| [code-java](code-java) | Fighting moves, lock-on, Ki clashes, controller, map, fusion, townspeople with daily jobs, menu pages, the straight gun, filming |
+| [bedrock-mechanics](bedrock-mechanics) | The same mechanics for Bedrock: fighting moves, lock-on, Ki clashes, LT and its buttons, hair in the wind, the screen display |
 | [tools](tools) | The scripts that carry the land over to Bedrock, build, test and film |
 
 ![The map](map/map.png)
@@ -58,3 +59,15 @@ The ready Bedrock world is about 26 GB, which is too big for GitHub. [tools/bedr
 ## The characters
 
 `characters/pictures` has the pictures and `models.json` the shapes that belong to them: boxes with a position, a size and a place on the picture. The movements are missing, because those come from the original mod. Another 33 characters stay private, because their hair or body is built on a model of the original.
+
+## The mechanics
+
+These are my own ideas, not parts of the original mod:
+
+- **Fighting moves:** five punches in a row, the last one throws the opponent; two rushes; a block; and vanishing behind the attacker if the guard goes up at the last moment. All movements are written down once, in [moves.py](bedrock-mechanics/moves.py), for Java and Bedrock.
+- **Lock-on:** the view stays on one opponent, and the whole fighter faces it, also while walking or flying backwards.
+- **Ki clash:** two strong beams that meet push each other. Whoever presses faster wins.
+- **Hair in the wind:** [wind.py](bedrock-mechanics/wind.py) works out how every lock of a haircut bends.
+- **Screen display for Bedrock:** [hudui.py](bedrock-mechanics/hudui.py) cuts one line of text into bars, names and buttons.
+
+The files are for reading and learning. They are pieces of a bigger project, so they don't run alone.

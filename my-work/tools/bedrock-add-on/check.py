@@ -14,8 +14,10 @@ for root in(B,R):
             if f.endswith('.png'): im=Image.open(p); ok(im.width<=512 and im.height<=512,'huge '+rel)
 sub=lambda r,k:{p:v for p,v in J.items() if p.startswith(r+k)}
 geo={g['description']['identifier']:g for v in sub(R,'models/').values() for g in v['minecraft:geometry']}; an={a for v in sub(R,'animations/').values() for a in v['animations']}; rc={c for v in sub(R,'render_controllers/').values() for c in v['render_controllers']}|{'controller.render.armor'}
+for p,d in sub(R,'animations/').items():
+    for k,a in d['animations'].items(): ok('bones' not in a or a['bones'] and all(a['bones'].values()),p+' '+k+' is empty: the game throws the file out')
 tex=lambda t:os.path.exists(R+t+'.png') or t=='textures/misc/enchanted_actor_glint'
-MAT={'entity_alphatest','entity_emissive_alpha','armor','armor_enchanted'}
+MAT={'breeze_wind','entity_alphatest','entity_emissive_alpha','armor','armor_enchanted'}
 def client(p,d):
     for t in d['textures'].values(): ok(tex(t),p+' texture '+t)
     for g in d['geometry'].values(): ok(g in geo or g.startswith('geometry.humanoid.armor.'),p+' geometry '+g)
