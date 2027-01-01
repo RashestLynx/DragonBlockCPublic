@@ -1,5 +1,6 @@
 package dbcport.test;
 
+import java.util.Arrays;
 import static dbcport.client.Pad.*;
 
 import dbcport.DbcPort;
@@ -54,6 +55,22 @@ final class PadTest {
 	private static int attach(ClientGameTestContext c, int maker, int product) {
 		return c.computeOnClient(m -> { SDL_VirtualJoystickDesc d = SDL_VirtualJoystickDesc.calloc(); d.version(SDL_VirtualJoystickDesc.SIZEOF).type((short) 1).vendor_id((short) maker).product_id((short) product).naxes((short) 6).nbuttons((short) 15).button_mask(0x7FFF).axis_mask(0x3F);
 			int id = org.lwjgl.system.JNI.invokePI(d.address(), SDLJoystick.Functions.AttachVirtualJoystick); d.free(); return id; });
+	}
+	/** Every cheat, typed and from the page, and the way back. */
+	static void cheats(ClientGameTestContext c) {
+		plug(c); try (TestSingleplayerContext w = c.worldBuilder().create()) {
+			TestServerContext s = w.getServer(); PlaythroughTest.arena(c, s); PlaythroughTest.hero(s); ready(s); dbcport.PlayerData old = PlaythroughTest.data(s).copy(); int race = old.race;
+			java.util.function.Consumer<String> type = t -> { s.runCommand("execute as @p run " + t); c.waitTicks(3); };
+			type.accept("dbc forms"); var d = PlaythroughTest.data(s); yes("all forms", d.skill == dbcport.Formulas.maxSkill(race) && d.god == 3 && d.mastery[0] == 50F && d.pathOpen(dbcport.Formulas.PATH_INSTINCT), d.skill + " " + d.god);
+			type.accept("dbc level 500"); d = PlaythroughTest.data(s); yes("level 500", dbcport.Forms.level(d.attrs) == 500 && d.body == d.maxBody(), dbcport.Forms.level(d.attrs)); type.accept("dbc stats 2000"); yes("stats", PlaythroughTest.data(s).attrs[3] == 2000, ""); type.accept("dbc tp 50000"); yes("TP", PlaythroughTest.data(s).tp == 50000, PlaythroughTest.data(s).tp);
+			type.accept("dbc attacks"); d = PlaythroughTest.data(s); boolean all = true; for (int i = 0; i < dbcport.Tech.COUNT; i++) if (i < 12 || i >= dbcport.Tech.MORE) all &= dbcport.Tech.owns(d, i); yes("every attack", all, d.techs); type.accept("dbc skills"); d = PlaythroughTest.data(s); all = true; for (int i = 0; i < dbcport.Skills.COUNT; i++) all &= d.skill(i) >= dbcport.Skills.max(i); yes("every skill", all, "");
+			type.accept("dbc evil"); yes("evil", s.computeOnServer(m -> dbcport.Story.get(PlaythroughTest.player(m)).align) == 0, ""); type.accept("dbc story"); yes("story done", s.computeOnServer(m -> dbcport.Story.get(PlaythroughTest.player(m)).finished()), ""); type.accept("dbc newstory"); yes("story anew", s.computeOnServer(m -> dbcport.Story.get(PlaythroughTest.player(m)).at(0)) == 0, "");
+			PlaythroughTest.edit(s, x -> { x.body = 5; x.ki = 0; }); type.accept("dbc heal"); d = PlaythroughTest.data(s); yes("healed", d.body == d.maxBody() && d.ki == d.maxKi(), d.body);
+			c.runOnClient(m -> m.player.connection.sendCommand("dbc level 300")); c.waitTicks(4); yes("the owner may type it with commands off", dbcport.Forms.level(PlaythroughTest.data(s).attrs) == 300, ""); tap(c, BACK); c.waitTicks(3); c.takeScreenshot("cheats-menu"); c.clickScreenButton("Cheats"); c.waitTicks(3); c.clickScreenButton("MAX EVERYTHING"); c.waitTicks(5); c.takeScreenshot("cheats-page"); d = PlaythroughTest.data(s); yes("the page maxes everything", d.attrs[0] == 10000 && d.tp == dbcport.Formulas.MAX_TP && d.body == d.maxBody() && d.body > 0 && d.ki > 0, d.body + " " + d.ki + " " + d.melee());
+			c.runOnClient(m -> m.gui.setScreen(null)); PlaythroughTest.edit(s, x -> x.release = 100); type.accept("effect clear @p"); for (int i = 0; i < 4; i++) { c.getInput().pressKey(dbcport.client.DbcPortClient.ASCEND); c.waitTicks(70); } d = PlaythroughTest.data(s); yes("and it can transform and live", d.state > 0 && d.body > 0 && d.ki > 0, d.formName() + " " + d.body); c.takeScreenshot("cheats-form");
+			type.accept("dbc undo"); d = PlaythroughTest.data(s); yes("undone", Arrays.equals(d.attrs, old.attrs) && d.tp == old.tp && d.skill == old.skill && d.god == old.god && d.techs == old.techs, d.attrs[0] + " " + d.tp); int was = d.tp; type.accept("dbc undo"); yes("only once", PlaythroughTest.data(s).tp == was, "");
+			System.out.println("[DBC-TEST] NEW PART PASSED");
+		}
 	}
 	/** Holding LT and RB fills an empty Ki again: eight seconds in full shape, much slower when hurt and tired. */
 	static void charge(ClientGameTestContext c) {

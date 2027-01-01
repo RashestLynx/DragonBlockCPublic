@@ -31,7 +31,7 @@ public class PadScreen extends Screen {
 			cell("Fly / land", () -> press(DbcPortClient.FLY)); cell("Change view", () -> press(minecraft.options.keyTogglePerspective)); cell("Swap hands", () -> press(minecraft.options.keySwapOffhand));
 			cell("Transform path", () -> press(DbcPortClient.PATH)); cell("Fuse", () -> press(DbcPortClient.FUSE)); cell("Ki blade", () -> press(DbcPortClient.WEAPON));
 			cell("Advancements", () -> press(minecraft.options.keyAdvancements)); cell("Buttons", () -> show(new PadScreen(2))); cell("Settings", () -> show(new PadScreen(1)));
-			n++; cell("Training", () -> show(new TrainingScreen()));
+			n++; cell("Training", () -> show(new TrainingScreen())); cell("Cheats", () -> show(new CheatScreen()));
 			return;
 		}
 		if (page == 1) {
