@@ -51,6 +51,54 @@ final class PadTest {
 		});
 		for (int i = 0; i < 100 && c.computeOnClient(m -> handle()) == 0; i++) c.waitTicks(1); joy = c.computeOnClient(m -> handle() == 0 ? 0L : SDLGamepad.SDL_GetGamepadJoystick(handle())); yes("the controller is found while the game runs", joy != 0, joy); set(c, LT, false); set(c, RT, false); c.waitTicks(3);
 	}
+	private static int attach(ClientGameTestContext c, int maker, int product) {
+		return c.computeOnClient(m -> { SDL_VirtualJoystickDesc d = SDL_VirtualJoystickDesc.calloc(); d.version(SDL_VirtualJoystickDesc.SIZEOF).type((short) 1).vendor_id((short) maker).product_id((short) product).naxes((short) 6).nbuttons((short) 15).button_mask(0x7FFF).axis_mask(0x3F);
+			int id = org.lwjgl.system.JNI.invokePI(d.address(), SDLJoystick.Functions.AttachVirtualJoystick); d.free(); return id; });
+	}
+	/** Holding LT and RB fills an empty Ki again: eight seconds in full shape, much slower when hurt and tired. */
+	static void charge(ClientGameTestContext c) {
+		plug(c); try (TestSingleplayerContext w = c.worldBuilder().create()) {
+			TestServerContext s = w.getServer(); PlaythroughTest.arena(c, s); PlaythroughTest.hero(s); ready(s); PlaythroughTest.edit(s, x -> x.hair = 91); c.runOnClient(m -> m.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT)); c.waitTicks(10); double[] share = new double[2];
+			for (int i = 0; i < 2; i++) { int q = i; PlaythroughTest.edit(s, x -> { x.fill(); x.release = 50; x.ki = 0; if (q == 1) { x.body = x.maxBody() / 10; x.stamina = 0; } }); c.waitTicks(3); set(c, LT, true); c.waitTicks(3); set(c, RB, true); c.waitTicks(80); if (i == 0) c.takeScreenshot("ki-charge"); set(c, RB, false); set(c, LT, false); c.waitTicks(4); share[i] = c.computeOnClient(m -> { var d = dbcport.DbcPort.get(m.player); return (double) d.ki / d.maxKi(); }); }
+			yes("four seconds fill about half", share[0] > 0.4 && share[0] < 0.62, share[0]); yes("worn out it is much slower", share[1] > 0.05 && share[1] < share[0] * 0.5, share[1]);
+		}
+		System.out.println("[DBC-TEST] NEW PART PASSED");
+	}
+	/** Films for the user: transforming (h1) and charging Ki (h2) with the controller; a picture every second tick. */
+	static void howto(ClientGameTestContext c) {
+		plug(c); try (TestSingleplayerContext w = c.worldBuilder().create()) {
+			TestServerContext s = w.getServer(); PlaythroughTest.arena(c, s); PlaythroughTest.wear(c, System.getenv("SKIN")); PlaythroughTest.hero(s); ready(s); s.runCommand("tp @p 1000.5 200 1000.5 0 0"); PlaythroughTest.edit(s, x -> { x.hair = 91; x.look = 1 << 22; x.state = 0; }); c.runOnClient(m -> { Pad.names(2); m.player.setXRot(6); m.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); }); tap(c, RB); c.waitTicks(20);
+			int n = 0; for (int i = 0; i < 60; i++) { if (i == 5) set(c, LT, true); if (i == 12) set(c, NORTH, true); if (i == 36) set(c, NORTH, false); if (i == 42) set(c, LT, false); c.waitTicks(2); c.takeScreenshot("h1-" + (100 + i)); }
+			yes("transformed with L2 and triangle", c.computeOnClient(m -> dbcport.DbcPort.get(m.player).state) > 0, ""); PlaythroughTest.edit(s, x -> { x.state = 0; x.release = 0; x.ki = x.maxKi() / 50; }); c.waitTicks(20);
+			for (int i = 0; i < 105; i++) { if (i == 5) set(c, LT, true); if (i == 9) set(c, RB, true); if (i == 92) set(c, RB, false); if (i == 97) set(c, LT, false); c.waitTicks(2); c.takeScreenshot("h2-" + (100 + i)); }
+			yes("Ki is full again", c.computeOnClient(m -> { var d = dbcport.DbcPort.get(m.player); return d.ki >= d.maxKi() * 0.97; }), ""); c.runOnClient(m -> Pad.names(0));
+		}
+		System.out.println("[DBC-TEST] NEW PART PASSED");
+	}
+	/** Pictures of the prompts. */
+	static void prompts(ClientGameTestContext c) {
+		plug(c); try (TestSingleplayerContext w = c.worldBuilder().create()) {
+			TestServerContext s = w.getServer(); PlaythroughTest.arena(c, s); PlaythroughTest.hero(s); ready(s); PlaythroughTest.edit(s, x -> x.hair = 91); c.runOnClient(m -> m.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK)); c.waitTicks(10);
+			for (int st = 1; st < 3; st++) { int q = st; c.runOnClient(m -> Pad.names(q)); set(c, LB, true); c.waitTicks(2); set(c, LB, false); c.waitTicks(3); c.takeScreenshot("q" + st + "-rest"); set(c, RT, true); c.waitTicks(4); c.takeScreenshot("q" + st + "-attacks"); set(c, RT, false); c.waitTicks(3); set(c, LT, true); c.waitTicks(4); c.takeScreenshot("q" + st + "-power"); set(c, LT, false); c.waitTicks(3); }
+			c.runOnClient(m -> Pad.names(2)); tap(c, BACK); click(c, "Settings"); c.takeScreenshot("q3-settings"); c.runOnClient(m -> Pad.names(0));
+		}
+		System.out.println("[DBC-TEST] NEW PART PASSED");
+	}
+	/** The names follow the controller: an Xbox, a PlayStation and a Switch one, plugged in, used and pulled out. */
+	static void kinds(ClientGameTestContext c) {
+		c.runOnClient(m -> SDLHints.SDL_SetHint(SDLHints.SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1")); int[][] makers = {{0x045E, 0x028E}, {0x054C, 0x0CE6}, {0x057E, 0x2009}}; String[] south = {"A", "\u2715", "B"}, left = {"LT", "L2", "ZL"}; int[] ids = new int[3]; long[] joys = new long[3];
+		for (int i = 0; i < 3; i++) {
+			ids[i] = attach(c, makers[i][0], makers[i][1]); int q = i; c.waitTicks(60); joys[i] = c.computeOnClient(m -> SDLJoystick.SDL_GetJoystickFromID(ids[q])); yes("controller " + i + " is open", joys[i] != 0, joys[i]);
+			c.runOnClient(m -> { SDLJoystick.SDL_SetJoystickVirtualAxis(joys[q], 4, (short) -32768); SDLJoystick.SDL_SetJoystickVirtualAxis(joys[q], 5, (short) -32768); }); c.waitTicks(20);
+		}
+		for (int i : new int[] {1, 2, 0, 1}) {
+			c.runOnClient(m -> SDLJoystick.SDL_SetJoystickVirtualButton(joys[i], UP, true)); c.waitTicks(4); c.runOnClient(m -> SDLJoystick.SDL_SetJoystickVirtualButton(joys[i], UP, false)); c.waitTicks(20);
+			String now = c.computeOnClient(m -> Pad.name(SOUTH) + " " + Pad.name(LT)); yes("the names of controller " + i, now.equals(south[i] + " " + left[i]), now);
+		}
+		c.runOnClient(m -> SDLJoystick.SDL_DetachVirtualJoystick(ids[1])); c.waitTicks(10); String now = c.computeOnClient(m -> Pad.name(LT)); yes("pulled out, the Switch controller goes before the Xbox one", now.equals("ZL"), now);
+		c.runOnClient(m -> { SDLJoystick.SDL_DetachVirtualJoystick(ids[2]); SDLJoystick.SDL_DetachVirtualJoystick(ids[0]); }); c.waitTicks(10); yes("none left", c.computeOnClient(m -> handle()) == 0, "");
+		System.out.println("[DBC-TEST] NEW PART PASSED");
+	}
 	/** The original's mini-games and shadow, played with the controller alone. */
 	static void training(ClientGameTestContext c) {
 		plug(c); try (TestSingleplayerContext w = c.worldBuilder().create()) {

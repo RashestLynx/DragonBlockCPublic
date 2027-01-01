@@ -46,6 +46,8 @@ public final class Pad {
 	/** The controller was used last, not mouse or keyboard. */
 	public static boolean active() { return active; }
 	static boolean connected() { return pad != 0; }
+	/** For the test: whose names, as in PadOptions. */
+	public static void names(int n) { PadOptions.names = n; }
 	/** For the test: the open controller. */
 	public static long handle() { return pad; }
 	/** The keyboard on the screen is open. */
@@ -72,9 +74,11 @@ public final class Pad {
 	private static float axis(int i) { float v = SDLGamepad.SDL_GetGamepadAxis(pad, i) / 32767F; return Math.clamp(v, -1, 1); }
 	public static void frame(Minecraft mc) {
 		long t = System.nanoTime(); float dt = Math.min(0.1F, (t - last) / 1e9F); last = t; double s = t / 1e9;
-		if (pad == 0) { if (s < nextLook) return; nextLook = s + 1; open(); if (pad == 0) return; }
+		if (s >= nextLook) { nextLook = s + (pad == 0 ? 1 : 2); open(); } if (pad == 0) return;
 		SDLGamepad.SDL_UpdateGamepads();
-		if (!SDLGamepad.SDL_GamepadConnected(pad)) { SDLGamepad.SDL_CloseGamepad(pad); pad = 0; java.util.Arrays.fill(now, false); lx = ly = rx = ry = 0; return; }
+		if (ALL.entrySet().removeIf(e -> { boolean gone = !SDLGamepad.SDL_GamepadConnected(e.getValue()); if (gone) { if (e.getValue() == pad) pad = 0; SDLGamepad.SDL_CloseGamepad(e.getValue()); } return gone; }) && pad == 0) { java.util.Arrays.fill(now, false); lx = ly = rx = ry = 0; choose(); return; }
+		// Whoever takes another controller into the hand plays with that one. A program that copies a controller presses both at once: then the real one stays
+		if (pressed(pad)) busy = s; else if (ALL.size() > 1 && s - busy > 0.3) for (long p : ALL.values()) if (p != pad && pressed(p)) { use(p); busy = s; break; }
 		boolean any = false;
 		for (int i = 0; i < COUNT; i++) { boolean b = i == LT ? axis(4) > 0.35F : i == RT ? axis(5) > 0.35F : i <= RIGHT && SDLGamepad.SDL_GetGamepadButton(pad, i); if (b && !now[i]) latch[i] = true; now[i] = b; any |= b; }
 		float x = axis(0), y = axis(1), n = (float) Math.hypot(x, y), k = n < DEAD ? 0 : Math.min(1, (n - DEAD) / (0.95F - DEAD)) / n; lx = x * k; ly = y * k;
@@ -92,10 +96,18 @@ public final class Pad {
 		if (SDLInit.SDL_WasInit(SDLInit.SDL_INIT_GAMEPAD) == 0) { if (!SDLInit.SDL_InitSubSystem(SDLInit.SDL_INIT_GAMEPAD)) { nextLook = Double.MAX_VALUE; Pad.LOG.warn("No controller support: {}", org.lwjgl.sdl.SDLError.SDL_GetError()); return; } SDLGamepad.SDL_SetGamepadEventsEnabled(false); SDLJoystick.SDL_SetJoystickEventsEnabled(false); }
 		SDLJoystick.SDL_UpdateJoysticks(); if (!SDLGamepad.SDL_HasGamepad()) return;
 		IntBuffer ids = SDLGamepad.SDL_GetGamepads(); if (ids == null || !ids.hasRemaining()) return;
-		// A test game only takes the made-up controller of the test, never the real one: somebody may be playing with it
-		int id = ids.get(0); if (System.getProperty("fabric.client.gametest") != null) { id = 0; for (int i = 0; i < ids.limit(); i++) if (SDLJoystick.SDL_IsJoystickVirtual(ids.get(i))) id = ids.get(i); if (id == 0) return; }
-		pad = SDLGamepad.SDL_OpenGamepad(id); if (pad == 0) return; kind = SDLGamepad.SDL_GetGamepadType(pad); Pad.LOG.info("Controller: {} (type {})", SDLGamepad.SDL_GetGamepadName(pad), kind);
+		// A test game only takes the made-up controllers of the test, never the real one: somebody may be playing with it
+		boolean test = System.getProperty("fabric.client.gametest") != null;
+		for (int i = ids.position(); i < ids.limit(); i++) { int id = ids.get(i); if (ALL.containsKey(id) || test && !SDLJoystick.SDL_IsJoystickVirtual(id)) continue; long p = SDLGamepad.SDL_OpenGamepad(id); if (p != 0) ALL.put(id, p); }
+		if (pad == 0) choose();
 	}
+	/** Every controller that is plugged in. */
+	private static final Map<Integer, Long> ALL = new java.util.LinkedHashMap<>(); private static double busy;
+	private static int type(long p) { return SDLGamepad.SDL_GetGamepadType(p); }
+	/** A PlayStation or Switch controller goes before an Xbox one: programs such as Steam show a second, made-up Xbox controller beside the real one. */
+	private static void choose() { ALL.values().stream().min(java.util.Comparator.comparingInt(p -> type(p) > SDLGamepad.SDL_GAMEPAD_TYPE_XBOXONE ? 0 : 1)).ifPresent(Pad::use); }
+	private static void use(long p) { pad = p; kind = type(p); Pad.LOG.info("Controller: {} (type {}), shown as {}", SDLGamepad.SDL_GetGamepadName(p), kind, new String[] {"Xbox", "PlayStation", "Switch"}[style()]); }
+	private static boolean pressed(long p) { for (int b = 0; b <= RIGHT; b++) if (SDLGamepad.SDL_GetGamepadButton(p, b)) return true; return SDLGamepad.SDL_GetGamepadAxis(p, 4) > 11000 || SDLGamepad.SDL_GetGamepadAxis(p, 5) > 11000; }
 	private static void point(Minecraft mc, double x, double y) {
 		Window w = mc.getWindow(); x = Math.clamp(x, 0, w.getScreenWidth() - 1); y = Math.clamp(y, 0, w.getScreenHeight() - 1); MouseHandlerAccessor m = (MouseHandlerAccessor) mc.mouseHandler;
 		moving = true; mc.mouseHandler.onMove(w.handle(), x, y, x - m.dbcport$x(), y - m.dbcport$y()); moving = false;
@@ -261,24 +273,37 @@ public final class Pad {
 	/** No button lies where the line of hints would be. */
 	private static boolean clear(Screen s, int y) { List<int[]> all = new ArrayList<>(); collect(s, all, s.width, s.height, 0); for (int[] c : all) if (c[0] - c[2] / 2 < 190 && c[1] + c[3] / 2 > y && c[1] - c[3] / 2 < y + 13) return false; return true; }
 	private static int hints(GuiGraphicsExtractor g, int x, int y, Object... parts) {
-		var f = Minecraft.getInstance().font; int w = 0; for (Object o : parts) w += f.width(o instanceof Integer b ? name(b) : (String) o) + (o instanceof Integer ? 3 : 9);
-		g.fill(x - 3, y - 2, x + w, y + 10, 0xB0000000); for (Object o : parts) { String t = o instanceof Integer b ? name(b) : (String) o; g.text(f, t, x, y, o instanceof Integer b ? tint(b) : -1); x += f.width(t) + (o instanceof Integer ? 3 : 9); } return x;
+		var f = Minecraft.getInstance().font; int w = 0; for (Object o : parts) w += o instanceof Integer ? 17 : f.width((String) o) + 7;
+		g.fill(x - 3, y - 2, x + w, y + 10, 0xB0000000); for (Object o : parts) { if (o instanceof Integer b) { icon(g, b, x - 1, y - 1, 10); x += 17; } else { g.text(f, (String) o, x, y, -1); x += f.width((String) o) + 7; } } return x;
 	}
+	/** The whole D-pad, only for the prompts. */
+	static final int CROSS = 28; private static final Map<String, net.minecraft.resources.Identifier> ART = new HashMap<>();
+	private static net.minecraft.resources.Identifier art(String n) { return ART.computeIfAbsent(n, k -> net.minecraft.resources.Identifier.fromNamespaceAndPath("dbcport", "textures/gui/pad/" + k + ".png")); }
+	/** The picture of a button (tools/padart.py), half as wide again as it is high. */
+	static void icon(GuiGraphicsExtractor g, int b, int x, int y, int h) { int i = b == CROSS ? 17 : b >= LT ? b - LT + 15 : b, w = h * 3 / 2; g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, art("xpn".charAt(style()) + "" + (char) ('a' + i)), x, y, 0F, 0F, w, h, w, h); }
+	private static void outlined(GuiGraphicsExtractor g, String s, int x, int y, int c) { var f = Minecraft.getInstance().font; for (int a = -1; a < 2; a++) for (int b = -1; b < 2; b++) if (a != 0 || b != 0) g.text(f, s, x + a, y + b, 0xFF1C1F22, false); g.text(f, s, x, y, c, false); }
+	/** One prompt as the user's picture shows it: a grey bar that fades out at both ends, the name, and the button at its right end. */
+	private static void prompt(GuiGraphicsExtractor g, int b, String s, int right, int y, int w, int h, int c, boolean hot) {
+		var f = Minecraft.getInstance().font; int iw = h * 3 / 2, x = right - iw - 2, room = w - iw - 14; g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, art(hot ? "bar_hot" : "bar"), right - w, y, 0F, 0F, w, h, w, h); icon(g, b, x, y, h);
+		if (f.width(s) > room) { while (s.length() > 2 && f.width(s + ".") > room) s = s.substring(0, s.length() - 1); s += "."; } outlined(g, s, x - 3 - f.width(s), y + (h - 7) / 2, c);
+	}
+	/** What else the left trigger can do, on the left side: only if the player wants it (Settings, Hints: all). */
+	private static void left(GuiGraphicsExtractor g, int b, String s, int y) { g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, art("bar"), 1, y, 0F, 0F, 110, 12, 110, 12); icon(g, b, 8, y, 12); outlined(g, s, 30, y + 2, 0xFFE4E8EA); }
+	/** The small prompts under the four big ones, from the top. */
+	private static void small(GuiGraphicsExtractor g, int w, int h, Object... l) { int y = h - 1 - l.length / 2 * 14; for (int i = 0; i < l.length; i += 2) { prompt(g, (Integer) l[i], (String) l[i + 1], w - 1, y, 118, 12, 0xFFE4E8EA, false); y += 14; } }
 	/** In the world: which attack or power lies on which button while a trigger is held. */
 	static void hud(GuiGraphicsExtractor g, Minecraft mc, PlayerData d) {
 		if (!active || pad == 0 || mc.gui.screen() != null) return; int w = g.guiWidth(), h = g.guiHeight();
-		if (!down[LT] && !down[RT] && charging < 0) { if (PadOptions.hints) { String[] t = {name(RT) + " Attacks", name(LT) + " Power", name(BACK) + " Menu"}; int y = h - 34; for (String q : t) { g.text(mc.font, q, w - mc.font.width(q) - 5, y, 0xFFD0D8E8); y += 11; } } return; }
+		if (!down[LT] && !down[RT] && charging < 0) { if (PadOptions.hints) small(g, w, h, RT, "Attacks", LT, "Power", BACK, "Menu"); return; }
 		if (down[RT] || charging >= 0) {
-			List<Integer> four = palette(d, down[LT]); String[] t = new String[4]; int[] c = new int[4]; for (int i = 0; i < 4; i++) { int k = i < four.size() ? four.get(i) : -1; Tech q = k < 0 ? null : Tech.of(d, k); t[i] = q == null ? "-" : q.name(); c[i] = q == null ? 0xFF808890 : -1; }
-			diamond(g, mc, w, h, down[LT] ? "Ultimate Attacks" : "Super Attacks", t, c, charging); int n = palettes(d); if (n > 1) { String q = "D-pad < > : set " + (set + 1) + "/" + n; g.text(mc.font, q, w - mc.font.width(q) - 6, h - 12, 0xFFB0B8C8); }
+			List<Integer> four = palette(d, down[LT]); String[] t = new String[4]; int[] c = new int[4]; for (int i = 0; i < 4; i++) { int k = i < four.size() ? four.get(i) : -1; Tech q = k < 0 ? null : Tech.of(d, k); t[i] = q == null ? "-" : q.name(); c[i] = q == null ? 0xFFA0A4A8 : 0xFFECEEF0; }
+			diamond(g, w, h, t, c, charging); int n = palettes(d); if (n > 1) small(g, w, h, CROSS, (down[LT] ? "Ultimate " : "Super ") + "set " + (set + 1) + "/" + n);
 		} else {
-			diamond(g, mc, w, h, "Power: hold", new String[] {"Power down", "Instant Transm.", "Kaioken", "Transform"}, new int[] {-1, -1, 0xFFFF9080, 0xFFFFE070}, down[NORTH] ? NORTH : down[WEST] ? WEST : -1);
-			String[] t = {name(RB) + " raise Ki   " + name(LB) + " lower Ki", "D-pad: up path, left fuse,", "right Ki blade, down absorb"}; int y = h - 34; for (String q : t) { g.text(mc.font, q, w - mc.font.width(q) - 6, y, 0xFFB0B8C8); y += 11; }
+			diamond(g, w, h, new String[] {"Power down", "Instant Transm.", "Kaioken", "Transform"}, new int[] {0xFFECEEF0, 0xFFECEEF0, 0xFFFFA090, 0xFFFFE070}, down[NORTH] ? NORTH : down[WEST] ? WEST : -1);
+			if (PadOptions.hints && !PadOptions.more) prompt(g, RB, "Charge Ki", w - 1, h - 15, 118, 12, 0xFFE4E8EA, down[RB]);
+			if (PadOptions.more) { int y = h - 1 - (d.race == dbcport.Formulas.MAJIN ? 6 : 5) * 14; Object[] l = {RB, "Charge Ki", LB, "Lower power", UP, "Form path", LEFT, "Fusion", RIGHT, "Ki blade", DOWN, "Absorb"}; for (int i = 0; i < l.length && y < h - 2; i += 2) { left(g, (Integer) l[i], (String) l[i + 1], y); y += 14; } }
 		}
 	}
-	private static void diamond(GuiGraphicsExtractor g, Minecraft mc, int w, int h, String title, String[] t, int[] colour, int on) {
-		int cw = Math.min(101, w / 4), x = w - cw * 2 - 10, y = h - 156; int[][] at = {{x + cw / 2 + 2, y + 56}, {x + cw + 4, y + 36}, {x, y + 36}, {x + cw / 2 + 2, y + 16}};
-		g.fill(x - 4, y - 2, w - 2, y + 11, 0xC0E07A1F); g.centeredText(mc.font, title, (x + w) / 2 - 2, y + 1, -1);
-		for (int i = 0; i < 4; i++) { int a = at[i][0], b = at[i][1]; g.fill(a, b, a + cw, b + 17, on == i ? 0xF0E07A1F : 0xC0101828); g.fill(a, b, a + 2, b + 17, tint(i)); g.text(mc.font, name(i), a + 5, b + 5, tint(i)); int room = cw - 20; String s = t[i]; if (mc.font.width(s) > room) { while (s.length() > 2 && mc.font.width(s + ".") > room) s = s.substring(0, s.length() - 1); s += "."; } g.text(mc.font, s, a + 17, b + 5, colour[i]); }
-	}
+	/** Four prompts one under the other, shifted to the side like the buttons on the controller. */
+	private static void diamond(GuiGraphicsExtractor g, int w, int h, String[] t, int[] colour, int on) { int y = h - 124; for (int b : new int[] {NORTH, WEST, EAST, SOUTH}) { prompt(g, b, t[b], w - 1 - (b == WEST ? 28 : b == EAST ? 0 : 14), y, 140, 15, colour[b], on == b); y += 20; } }
 }

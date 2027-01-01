@@ -19,6 +19,7 @@ This is an unofficial fan project, not made or approved by JinGames, Mojang or t
 | [training-items](training-items) | Pictures and texts for Whis's training, and the training drone of the gravity room |
 | [code-java](code-java) | Fighting moves, lock-on, Ki clashes, controller, map, fusion, townspeople with daily jobs, menu pages, the straight gun, filming |
 | [bedrock-mechanics](bedrock-mechanics) | The same mechanics for Bedrock: fighting moves, lock-on, Ki clashes, LT and its buttons, hair in the wind, the screen display |
+| [controller-prompts](controller-prompts) | Pictures of the buttons of PlayStation, Xbox and Switch controllers and of some keys, and the script that draws them |
 | [tools](tools) | The scripts that carry the land over to Bedrock, build, test and film |
 
 ![The map](map/map.png)
@@ -70,5 +71,7 @@ These are my own ideas, not parts of the original mod:
 - **Ki clash:** two strong beams that meet push each other. Whoever presses faster wins.
 - **Hair in the wind:** [wind.py](bedrock-mechanics/wind.py) works out how every lock of a haircut bends.
 - **Screen display for Bedrock:** [hudui.py](bedrock-mechanics/hudui.py) cuts one line of text into bars, names and buttons.
+- **Controller prompts:** grey bars with the buttons of the controller you hold, PlayStation, Xbox or Switch. Drawn by [padart.py](controller-prompts/padart.py), shown by [Pad.java](code-java/controller/Pad.java) and [hudui.py](bedrock-mechanics/hudui.py).
+- **Charging Ki:** holding the button fills the Ki again, fast in good shape, slowly with little health and stamina: [Java](bedrock-mechanics/KiCharge.java), [Bedrock](bedrock-mechanics/ki-charge.js).
 
 The files are for reading and learning. They are pieces of a bigger project, so they don't run alone.

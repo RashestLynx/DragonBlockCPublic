@@ -97,8 +97,12 @@ JS='dbc-bedrock/src/main.js'; NOTE=' Cut out of a bigger script: the helpers it 
 cut(JS,'fighting.js','// Five punches in a row, the rush, vanishing by a guard at the last moment, and showing the moves.'+NOTE,('/** Not in the original (Java: Melee.java','function melee('),('/** Locked on, a pose is played','function pose('),('/** One of the fighting moves','/** Dash (Skills.tick)'))
 cut(JS,'ki-clash.js','// Two strong attacks that meet push each other.'+NOTE,('// ---- Ki clashes','// ---- Forms ----'))
 cut(JS,'lock-on.js','// Lock on: camera, marker, and the fighter who always faces the opponent.'+NOTE,('// ---- Lock on (the user','// ---- Fighting with empty hands'))
-cut(JS,'controller.js','// LT and the buttons, as far as an add-on can learn of them.'+NOTE,('/** LT held, laid out after','const PADS ='),('/** Every tick: the unseen item goes','/** What Java has on LT'))
+cut(JS,'controller.js','// LT and the buttons, as far as an add-on can learn of them.'+NOTE,('/** LT held, laid out after','const KEYS ='),('const KEYS =','/** Which attack lies on which button'),('/** Every tick: the unseen item goes','/** What Java has on LT'))
 cut('dbc-bedrock/looks.py','facing_and_moves.py','# The drawn figure faces the opponent, walks and flies backwards, and the moves of moves.py as Bedrock animations.'+NOTE.replace('\n','')+'\n',('# Locked on (the user','for k_ in('),('def leanl_(e','POSE={k:q for k,q in POSE.items() if q}'))
+cut(JS,'ki-charge.js','// Holding the button that raises the power fills the Ki again, slower the worse the shape.'+NOTE,('/** Holding the button that raises the power','function release('))
+cut('dbc-port/src/main/java/dbcport/Formulas.java','KiCharge.java','// How fast Ki comes back while the button is held, for Java.'+NOTE,('	/** Charging Ki by holding the button','	public static double regenRate('))
+put(P+'tools/padart.py','controller-prompts')
+for f in sorted(glob.glob(A+'textures/gui/pad/*.png')): put(f,'controller-prompts/pictures')
 # work notes that mean nothing to a reader
 for f in glob.glob(O+'/bedrock-mechanics/*')+[q for d in('fighting','lock-on','town') for q in glob.glob(O+'/code-java/'+d+'/*.java')]:
     t=open(f,encoding='utf8',newline='').read(); t=re.sub(r"(?:the )?user's (?:request|wish)",'my wish',t).replace(', asked for by the user:',':'); open(f,'w',encoding='utf8',newline='').write(t)
@@ -109,7 +113,7 @@ for n in('faces.py','arms.py','pack_icon.py','src/pack_icon.png','test/check.py'
 for n in('edit','howto','howto_tall','padframes','sfx','sheet','shorts','thumb','thumb-v1','thumb-v2','thumb-old','own','own_parade','own_people','own_tall','places_tall','gravity_tall','people_tall','say_tall'): put('showcase/%s.py'%n,'tools/videos')
 for n in('film','filmhidden','filmqueue','film_when_closed','parthidden'): put('helper-scripts/%s.sh'%n,'tools/videos')
 put('helper-scripts/hidden.py','tools/videos'); put('showcase/howto/Titles.md','tools/videos'); put('showcase/shorts-new.md','tools/videos')
-for n in('make_guides','pictures','origin','origin_list','make_public'): put('guides/%s.py'%n,'tools/guides')
+for n in('make_guides','pictures','origin','origin_list','make_public','rashestlynx_public'): put('guides/%s.py'%n,'tools/guides')
 HOME='~/.'+'cla'+'ude/plugins/cache/'  # the fonts lie in a folder of this PC
 for f in glob.glob(O+'/tools/**/*.py',recursive=True):
     q=open(f,encoding='utf8',newline='').read()

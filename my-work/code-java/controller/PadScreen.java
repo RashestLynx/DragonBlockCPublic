@@ -38,7 +38,7 @@ public class PadScreen extends Screen {
 			List<Integer> order = d.created() ? Pad.order(d) : List.of();
 			for (int i = 0; i < 8; i++) { int k = i, now = i < order.size() ? order.get(i) : -1; Tech q = now < 0 ? null : Tech.of(d, now); button(Pad.name(i % 4) + "  " + (q == null ? "-" : q.name()), l + i / 4 * 162, t + 38 + i % 4 * 22, 158, () -> change(() -> next(d, order, k))); }
 			button("Camera speed: " + Math.round(PadOptions.speed * 100) + "%", l, t + 136, 158, () -> change(() -> PadOptions.speed = PadOptions.speed >= 2 ? 0.5 : PadOptions.speed + 0.25)); button("Up and down: " + (PadOptions.invert ? "swapped" : "normal"), l + 162, t + 136, 158, () -> change(() -> PadOptions.invert ^= true));
-			button("Vibration: " + (PadOptions.rumble ? "on" : "off"), l, t + 158, 158, () -> change(() -> PadOptions.rumble ^= true)); button("Hints: " + (PadOptions.hints ? "on" : "off"), l + 162, t + 158, 158, () -> change(() -> PadOptions.hints ^= true));
+			button("Vibration: " + (PadOptions.rumble ? "on" : "off"), l, t + 158, 158, () -> change(() -> PadOptions.rumble ^= true)); button("Hints: " + (!PadOptions.hints ? "off" : PadOptions.more ? "all" : "on"), l + 162, t + 158, 158, () -> change(() -> { if (!PadOptions.hints) PadOptions.hints = true; else if (!PadOptions.more) PadOptions.more = true; else PadOptions.hints = PadOptions.more = false; }));
 			button("Button names: " + new String[] {"automatic", "Xbox", "PlayStation", "Switch"}[PadOptions.names], l, t + 180, 158, () -> change(() -> PadOptions.names = (PadOptions.names + 1) % 4)); button("Back", l + 162, t + 180, 158, () -> show(new PadScreen(0))); return;
 		}
 		button("Back", l + 108, t + 202, 104, () -> show(new PadScreen(0)));
@@ -55,12 +55,12 @@ public class PadScreen extends Screen {
 		if (page == 1) { g.text(font, "Super Attacks: hold " + Pad.name(Pad.RT), l, t + 24, 0xFFFFD84A); g.text(font, "Ultimate: hold " + Pad.name(Pad.LT) + " + " + Pad.name(Pad.RT), l + 162, t + 24, 0xFFFFD84A); }
 		if (page != 2) return;
 		int[] b = {Pad.SOUTH, Pad.WEST, Pad.EAST, Pad.NORTH, Pad.LB, Pad.RB, Pad.LS, Pad.RS, Pad.UP, Pad.DOWN}; String[] w = {"Jump, rise. Twice: fly", "Punch, dig (hold)", "Ki blast", "Use, place, talk", "Boost: sprint, fast flight", "Guard. With stick: dodge", "Meditate. In flight: sink", "Lock on", "Inventory", "Drop the item"};
-		for (int i = 0; i < b.length; i++) line(g, l, t + 22 + i * 13, Pad.name(b[i]), Pad.tint(b[i]), w[i]);
-		line(g, l, t + 152, "D-pad < >", 0xFFD0D8E8, "Choose the item");
-		String lt = Pad.name(Pad.LT); g.text(font, "Hold " + lt + ": power", l + 166, t + 22, 0xFFFFD84A); int[] c = {Pad.NORTH, Pad.WEST, Pad.SOUTH, Pad.EAST, Pad.RB, Pad.LB}; String[] v = {"Transform (hold)", "Kaioken (hold)", "Power down", "Instant Transm.", "Raise Ki (hold)", "Lower Ki (hold)"};
-		for (int i = 0; i < c.length; i++) line(g, l + 166, t + 35 + i * 13, Pad.name(c[i]), Pad.tint(c[i]), v[i]);
+		for (int i = 0; i < b.length; i++) line(g, l, t + 22 + i * 13, b[i], w[i]);
+		line(g, l, t + 152, Pad.CROSS, "Left, right: choose the item");
+		String lt = Pad.name(Pad.LT); g.text(font, "Hold " + lt + ": power", l + 166, t + 22, 0xFFFFD84A); int[] c = {Pad.NORTH, Pad.WEST, Pad.SOUTH, Pad.EAST, Pad.RB, Pad.LB}; String[] v = {"Transform (hold)", "Kaioken (hold)", "Power down", "Instant Transm.", "Charge Ki (hold)", "Lower Ki (hold)"};
+		for (int i = 0; i < c.length; i++) line(g, l + 166, t + 35 + i * 13, c[i], v[i]);
 		g.text(font, "Hold " + Pad.name(Pad.RT) + ": Super Attacks", l + 166, t + 119, 0xFFFFD84A); g.text(font, "Hold a button to charge,", l + 166, t + 131, -1); g.text(font, "let go to fire.", l + 166, t + 141, -1); g.text(font, "Hold " + lt + " + " + Pad.name(Pad.RT) + ": Ultimate", l + 166, t + 155, 0xFFFFD84A);
 		g.text(font, Pad.name(Pad.BACK) + ": this menu     " + Pad.name(Pad.START) + ": pause", l, t + 174, -1); g.text(font, "Text: click a text field, or press " + Pad.name(Pad.LS) + " in a menu.", l, t + 187, 0xFFB0B8C8);
 	}
-	private void line(GuiGraphicsExtractor g, int x, int y, String b, int c, String t) { g.text(font, b, x, y, c); g.text(font, t, x + Math.max(26, font.width(b) + 5), y, -1); }
+	private void line(GuiGraphicsExtractor g, int x, int y, int b, String t) { Pad.icon(g, b, x, y - 2, 12); g.text(font, t, x + 22, y, -1); }
 }

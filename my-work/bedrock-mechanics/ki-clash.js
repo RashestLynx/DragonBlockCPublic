@@ -28,7 +28,7 @@ function clashView(c, p, i) {
 	if (!s.view) { const r = room(spot(1)); s.view = { side: r < far * 0.7 && room(spot(-1)) > r ? -1 : 1, first: true }; } let at = spot(s.view.side); const free_ = room(at); if (free_ < dist(at, v) - 0.1) at = add(v, unit(sub(at, v)), Math.max(2.5, free_ - 0.4));
 	if (c.age % 2 === 0 || s.view.first) p.camera.setCamera("minecraft:free", s.view.first ? { location: at, facingLocation: v } : { location: at, facingLocation: v, easeOptions: { easeTime: 0.15, easeType: "Linear" } }); s.view.first = false;
 	const f = foe(o.owner), him = f ? NPC[f.kind] : o.owner.name, left = s.view.side > 0, part = clamp(i ? 1 - c.at : c.at, 0, 1), two = [p.name, him]; if (!left) two.reverse(); // the player's own colour is blue, on whichever side the player stands
-	s.view.line = { cl: steps(left ? part : 1 - part, 1), cs: left ? "l" : "r", hot: system.currentTick - (s.pushed ?? -99) < 5 ? "y" : "n", cm: text("clash"), cn: plain(two[0]).slice(0, 18).padEnd(20) + plain(two[1]).slice(0, 18).padStart(20), cb: onPad(p) ? "LT or A, fast!" : p.inputInfo?.lastInputModeUsed === "Touch" ? "Tap jump fast!" : "Right click, fast!" };
+	s.view.line = { cl: steps(left ? part : 1 - part, 1), cs: left ? "l" : "r", hot: system.currentTick - (s.pushed ?? -99) < 5 ? "y" : "n", cm: text("clash"), cn: plain(two[0]).slice(0, 18).padEnd(20) + plain(two[1]).slice(0, 18).padStart(20), cb: onPad(p) ? `${buttons(p)[6]} or ${buttons(p)[0]}, fast!` : p.inputInfo?.lastInputModeUsed === "Touch" ? "Tap jump fast!" : "Right click, fast!" };
 }
 /** Back to the player's own eyes. */
 function clashViewEnd(p) { const s = session(p); if (!s.view) return; s.view = null; try { if (!s.lock) p.camera.clear(); } catch (e) { console.warn("[dbc] camera: " + e); } }

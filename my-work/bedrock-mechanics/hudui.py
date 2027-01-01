@@ -3,7 +3,7 @@
 import io,json,re
 from PIL import Image,ImageDraw
 STEPS=130 # as wide as Java's bars
-FIELDS=[('mark',5),('b1',3),('b2',3),('b3',3),('foe',3),('cl',3),('pad',1),('on',1),('cs',1),('hot',1),('sf',1),('sc',1),('t1',34),('t2',34),('t3',34),('fn',42),('fd',30),('kn',46),('h1',44),('h2',44),('h3',44),('dt',30),('k0',10),('k1',10),('k2',10),('k3',10),('n0',20),('n1',20),('n2',20),('n3',20),('cn',40),('cm',40),('cb',24),('msg',92)] # the switches first, then the texts. The game turns "not" of a cut piece around, so what shows a panel is always "= 'y'"
+FIELDS=[('mark',5),('b1',3),('b2',3),('b3',3),('foe',3),('cl',3),('pad',1),('on',1),('cs',1),('hot',1),('sf',1),('sc',1),('t1',34),('t2',34),('t3',34),('fn',42),('fd',30),('kn',46),('h1',44),('h2',44),('h3',44),('dt',30),('i0',2),('i1',2),('i2',2),('i3',2),('j1',2),('j2',2),('j3',2),('v1',1),('v2',1),('v3',1),('n0',20),('n1',20),('n2',20),('n3',20),('cn',40),('cm',40),('cb',24),('msg',92)] # the switches first, then the texts. The game turns "not" of a cut piece around, so what shows a panel is always "= 'y'"
 MARK='dbc1|'
 COLOR={'fn':'fc','kn':'kc','n0':'c0','n1':'c1','n2':'c2','n3':'c3','msg':'mc'} # these begin with a colour code; the layout itself cannot add one
 SIGN=2 # Bedrock counts the sign of a colour code as so many letters when it cuts
@@ -13,6 +13,9 @@ def make(w,RP,BP):
     for i in range(STEPS+1):
         a=Image.new('RGBA',(STEPS,1),(255,255,255,0)); a.paste((255,255,255,255),(0,0,i,1)); w(RP+'/textures/ui/dbc/b%s.png'%name(i),png(a))
         m=Image.new('RGBA',(STEPS,1),(255,255,255,0)); x=min(STEPS-1,max(0,i-1)); m.putpixel((x,0),(255,255,255,255)); w(RP+'/textures/ui/dbc/m%s.png'%name(i),png(m))
+    import os; A=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../dbc-port/src/main/resources/assets/dbcport/textures/gui/pad/') # drawn by dbc-port/tools/padart.py
+    for f in sorted(os.listdir(A)):
+        if f.endswith('.png'): w(RP+'/textures/ui/dbc/pad/'+f,open(A+f,'rb').read())
     w(RP+'/textures/ui/dbc/white.png',png(Image.new('RGBA',(4,4),(255,255,255,255)))); at=0; cut={}
     for n,l in FIELDS:
         l+=(SIGN-1)*(n in COLOR); cut[n]="('%%.%ds' * #dbc)"%(at+l) if at==0 else "(('%%.%ds' * #dbc) - ('%%.%ds' * #dbc))"%(at+l,at); at+=l
@@ -39,12 +42,16 @@ def make(w,RP,BP):
     for i,(y,c) in enumerate(((6,0xD23B3B),(19,0x3BA7F0),(32,0x4CB85A)),1): left+=[('track%d'%i,box('top_left',5,y-1,132,12,0,.69)),('fill%d'%i,box('top_left',6,y,130,10,c,1.0,33,"('textures/ui/dbc/b' + $b%d)"%i)),('text%d'%i,text('top_left',9,y+1,'$t%d'%i))]
     left.append(('lines',text('top_left',6,46,'$rest',size=[190,'default'],line_padding=1)))
     foe=[('back',box('top_middle',0,22,124,22,0,.69)),('name',text('top_middle',0,24,'$fn')),('bar',box('top_middle',0,35,120,7,0xD23B3B,1.0,33,"('textures/ui/dbc/b' + $foe)")),('left',text('top_middle',0,46,'$fd',0xFFD84A))]
-    right=[('attack',text('top_right',-6,6,'$kn')),('h1',text('bottom_right',-5,-26,'$h1',0xD0D8E8)),('h2',text('bottom_right',-5,-15,'$h2',0xD0D8E8)),('h3',text('bottom_right',-5,-4,'$h3',0xD0D8E8))]
+    right=[('attack',text('top_right',-6,6,'$kn'))]
+    # Pad.prompt: a grey bar that fades out at both ends, the name, the button at its right end
+    def prompt(n,right,up,w_,h,icon,word,**k):
+        p=lambda q,x,sx,tex,l: box('bottom_right',x,up,sx,h,0xFFFFFF,1.0,l,tex,bilinear=True,**k); iw=h*3//2
+        return [(n+'bar',p(n,right,w_,'textures/ui/dbc/pad/bar',32)),(n+'key',p(n,right-2,iw,"('textures/ui/dbc/pad/' + %s)"%icon,35)),(n+'word',text('bottom_right',right-iw-5,up-(h-9)//2,word,0xECEEF0,**k))]
+    for i in(1,2,3): right+=prompt('h%d'%i,-1,-1-(3-i)*14,122,12,'$j%d'%i,'$h%d'%i,visible="($v%d = 'y')"%i)
     # Pad.diamond: 0 bottom, 1 right, 2 left, 3 top; two boxes of 101 side by side, the outer ones half covered in height
-    tint=(0x6FD070,0xF06A5A,0x5AA0F0,0xF0D050); D=[('head',box('bottom_right',-2,-147,212,13,0xE07A1F,.75)),('title',text('bottom_right',-8,-149,'$dt',size=[200,10],text_alignment='center'))]
-    for i,(x,y) in enumerate(((-55,-83),(-3,-103),(-109,-103),(-55,-123))):
-        D+=[('box%d'%i,box('bottom_right',x,y,101,17,0x101828,.8)),('lit%d'%i,box('bottom_right',x,y,101,17,0xE07A1F,.94,33,visible="($on = '%s')"%'abcd'[i])),('edge%d'%i,box('bottom_right',x-99,y,2,17,tint[i],1.0,34)),
-            ('key%d'%i,text('bottom_right',x-2+46,y-4,'$k%d'%i,tint[i],size=[140,10])),('what%d'%i,text('bottom_right',x-2+118,y-4,'$n%d'%i,size=[200,10],visible="($pad = 'p')")),('word%d'%i,text('bottom_right',x-2+141,y-4,'$n%d'%i,size=[200,10],visible="($pad = 'k')"))]
+    D=[]
+    for i,(x,y) in enumerate(((-15,-49),(-1,-69),(-29,-89),(-15,-109))): # bottom, right, left, top: shifted to the side like the buttons on the controller
+        D+=prompt('p%d'%i,x,y,146,15,'$i%d'%i,'$n%d'%i)+[('lit%d'%i,box('bottom_right',x,y,146,15,0xFFFFFF,1.0,33,'textures/ui/dbc/pad/bar_hot',bilinear=True,visible="($on = '%s')"%'abcd'[i]))]
     B=lambda c,v,y=-52: box('bottom_middle',0,y,260,8,c,1.0,33,visible=v)
     clash=[('edge',box('bottom_middle',0,-50,264,12,0,.88)),('foe',B(0xE8402A,"($cs = 'l')")),('foe_',B(0x35B8FF,"($cs = 'r')")),('me',{**B(0x35B8FF,"($cs = 'l')"),'layer':34,'texture':"('textures/ui/dbc/b' + $cl)"}),('me_',{**B(0xE8402A,"($cs = 'r')"),'layer':34,'texture':"('textures/ui/dbc/b' + $cl)"}),
         ('line',{**box('bottom_middle',0,-48,260,16,0xFFFFFF,1.0,35),'texture':"('textures/ui/dbc/m' + $cl)"}),('names',text('bottom_middle',0,-65,'$cn')),('word',text('bottom_middle',0,-77,'$cm',0xFFD84A)),
