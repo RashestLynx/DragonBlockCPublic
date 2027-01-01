@@ -18,7 +18,7 @@ This is an unofficial fan project, not made or approved by JinGames, Mojang or t
 | [stories](stories) | The texts of eight new sagas |
 | [training-items](training-items) | Pictures and texts for Whis's training, and the training drone of the gravity room |
 | [code-java](code-java) | Fighting moves, lock-on, Ki clashes, controller, map, fusion, townspeople with daily jobs, menu pages, the straight gun, filming |
-| [bedrock-mechanics](bedrock-mechanics) | The same mechanics for Bedrock: fighting moves, lock-on, Ki clashes, LT and its buttons, hair in the wind, the screen display |
+| [bedrock-mechanics](bedrock-mechanics) | The same mechanics for Bedrock: fighting moves, lock-on, Ki clashes, craters, LT and its buttons, hair in the wind, the screen display |
 | [controller-prompts](controller-prompts) | Pictures of the buttons of PlayStation, Xbox and Switch controllers and of some keys, and the script that draws them |
 | [tools](tools) | The scripts that carry the land over to Bedrock, build, test and film |
 
