@@ -37,7 +37,7 @@ public final class Clash {
 	}
 	private static double share(KiProjectile k, Entity on) { double full = on instanceof Fighter f ? f.fullHealth() : on instanceof ServerPlayer p && DbcPort.get(p).created() ? DbcPort.get(p).maxBody() : on instanceof LivingEntity v ? v.getMaxHealth() : 20; return Math.max(1.0E-6, k.damage() / Math.max(1, full)); }
 	/** Beams, corkscrews and the great balls; not the small quick ones. */
-	static boolean strong(KiProjectile k) { return (k.beam() || k.kind() == KiProjectile.BIG) && !k.special(); }
+	static boolean strong(KiProjectile k) { return (k.beam() || k.kind() == KiProjectile.BIG) && !k.special() && !k.loose(); }
 	private static boolean foes(Entity a, Entity b) {
 		if (a == null || b == null || a == b || a instanceof Fighter && b instanceof Fighter) return false;
 		if (a instanceof ServerPlayer p && b instanceof ServerPlayer q) return p.canHarmPlayer(q) && !Groups.together(p, q.getUUID());

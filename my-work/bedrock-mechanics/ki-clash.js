@@ -2,7 +2,7 @@
 
 // ---- Ki clashes: two strong attacks that meet push each other; every press pushes, whoever is faster wins (Clash.java) ----
 const clashes = [], CLASH = { press: 0.034, foe: 0.0056, power: 0.0027, edge: 0.1, limit: 200, weak: 50, answers: 0.6 };
-const strong = q => (q.type === 0 || q.type === 3 || q.type === 4 || q.type === 5) && !q.moon && !q.drill, clashOf = id => clashes.find(c => c.a.owner.id === id || c.b.owner.id === id);
+const strong = q => (q.type === 0 || q.type === 3 || q.type === 4 || q.type === 5) && !q.moon && !q.drill && !q.loose, clashOf = id => clashes.find(c => c.a.owner.id === id || c.b.owner.id === id);
 function rivals(a, b) {
 	if (!a?.isValid || !b?.isValid || a.id === b.id) return false; const p = a.typeId === "minecraft:player", q = b.typeId === "minecraft:player"; if (p && q) { const g = session(a).g?.id; return world.gameRules.pvp && !(g && g === session(b).g?.id); }
 	const f = foe(p ? b : a); return p !== q && f?.m === ENEMY && f.st !== -2;

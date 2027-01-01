@@ -17,7 +17,7 @@ You can do everything with an Xbox, PlayStation or Switch controller. The idea c
 | Punch, dig (hold) | X | □ | Y |
 | Ki blast | B | ○ | A |
 | Use, place, talk | Y | △ | X |
-| Sprint, fast flight | LT + left stick, or RB | L2 + left stick, or R1 | ZL + left stick, or R |
+| Dash: run or fly fast | RB + left stick | R1 + left stick | R + left stick |
 | Guard. With the left stick: dodge | LB | L1 | L |
 | Hold: meditate. Flying: down | left stick, press | L3 | left stick, press |
 | Lock on | right stick, press | R3 | right stick, press |
@@ -76,7 +76,7 @@ Bedrock does not tell an add-on about any other buttons, so this is as near to t
 | Item left, right | LB, RB | L1, R1 | L, R |
 | Jump. Twice: fly. Hold: rise | A | ✕ | A |
 | Sneak: sink, guard, power down | B | ○ | B |
-| Sprint, fly faster | left stick, press | L3 | left stick, press |
+| Dash: run or fly fast (hand empty) | RB + left stick | R1 + left stick | R + left stick |
 
 Tip: in the Dragon Block Menu pick **Attack bar**, then **Fill my bar**. Every attack becomes an item, and LB and RB switch between them.
 

@@ -50,6 +50,7 @@ public final class Pad {
 	public static void names(int n) { PadOptions.names = n; }
 	/** For the test: the open controller. */
 	public static long handle() { return pad; }
+	public static int slot(int i) { return PadOptions.slots[i]; }
 	/** The keyboard on the screen is open. */
 	public static boolean typing() { return Keys.open; }
 	public static float cursorX() { Minecraft m = Minecraft.getInstance(); return (float) m.mouseHandler.getScaledXPos(m.getWindow()); }
@@ -185,7 +186,7 @@ public final class Pad {
 	public static float[] move() { return pad == 0 || shown != null || lx == 0 && ly == 0 ? null : new float[] {-ly, -lx}; }
 	public static boolean jump() { return !SkillControl.quiet() && shown == null && down[SOUTH] && !down[LT] && !down[RT]; }
 	public static boolean sneak(LocalPlayer p) { return shown == null && down[LS] && !down[LT]; }
-	public static boolean boost() { return shown == null && !down[RT] && (down[LT] ? Math.hypot(lx, ly) > 0.5 : down[RB]); } // as in Xenoverse 2: LT and the stick
+	public static boolean boost() { return shown == null && down[RB] && !down[RT] && !down[LT]; } // RB alone (the user's wish): LT only brings up its moves
 	public static boolean boostFlight(LocalPlayer p) { return boost() && dbcport.Flight.mode(p) != 0; }
 
 	// ---- sets of attacks ----

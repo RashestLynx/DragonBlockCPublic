@@ -31,22 +31,22 @@ public class PadScreen extends Screen {
 			cell("Fly / land", () -> press(DbcPortClient.FLY)); cell("Change view", () -> press(minecraft.options.keyTogglePerspective)); cell("Swap hands", () -> press(minecraft.options.keySwapOffhand));
 			cell("Transform path", () -> press(DbcPortClient.PATH)); cell("Fuse", () -> press(DbcPortClient.FUSE)); cell("Ki blade", () -> press(DbcPortClient.WEAPON));
 			cell("Advancements", () -> press(minecraft.options.keyAdvancements)); cell("Buttons", () -> show(new PadScreen(2))); cell("Settings", () -> show(new PadScreen(1)));
-			n++; cell("Training", () -> show(new TrainingScreen())); cell("Cheats", () -> show(new CheatScreen()));
+			cell("Forms", () -> show(new FormScreen())); cell("Training", () -> show(new TrainingScreen())); cell("Cheats", () -> show(new CheatScreen()));
 			return;
 		}
 		if (page == 1) {
 			List<Integer> order = d.created() ? Pad.order(d) : List.of();
-			for (int i = 0; i < 8; i++) { int k = i, now = i < order.size() ? order.get(i) : -1; Tech q = now < 0 ? null : Tech.of(d, now); button(Pad.name(i % 4) + "  " + (q == null ? "-" : q.name()), l + i / 4 * 162, t + 38 + i % 4 * 22, 158, () -> change(() -> next(d, order, k))); }
+			for (int i = 0; i < 8; i++) { int k = i, now = i < order.size() ? order.get(i) : -1; Tech q = now < 0 ? null : Tech.of(d, now); button(Pad.name(i % 4) + "  " + (q == null ? "-" : q.name()), l + i / 4 * 162, t + 38 + i % 4 * 22, 158, () -> { if (!Pad.owned(d).isEmpty()) show(new AttackScreen(k)); }); }
 			button("Camera speed: " + Math.round(PadOptions.speed * 100) + "%", l, t + 136, 158, () -> change(() -> PadOptions.speed = PadOptions.speed >= 2 ? 0.5 : PadOptions.speed + 0.25)); button("Up and down: " + (PadOptions.invert ? "swapped" : "normal"), l + 162, t + 136, 158, () -> change(() -> PadOptions.invert ^= true));
 			button("Vibration: " + (PadOptions.rumble ? "on" : "off"), l, t + 158, 158, () -> change(() -> PadOptions.rumble ^= true)); button("Hints: " + (!PadOptions.hints ? "off" : PadOptions.more ? "all" : "on"), l + 162, t + 158, 158, () -> change(() -> { if (!PadOptions.hints) PadOptions.hints = true; else if (!PadOptions.more) PadOptions.more = true; else PadOptions.hints = PadOptions.more = false; }));
 			button("Button names: " + new String[] {"automatic", "Xbox", "PlayStation", "Switch"}[PadOptions.names], l, t + 180, 158, () -> change(() -> PadOptions.names = (PadOptions.names + 1) % 4)); button("Back", l + 162, t + 180, 158, () -> show(new PadScreen(0))); return;
 		}
 		button("Back", l + 108, t + 202, 104, () -> show(new PadScreen(0)));
 	}
-	/** The next owned attack for a button. An attack that lies on another button trades places. */
-	private static void next(PlayerData d, List<Integer> order, int k) {
-		List<Integer> all = Pad.owned(d); if (all.isEmpty() || k >= order.size()) return; int was = order.get(k), to = all.get((all.indexOf(was) + 1) % all.size());
-		for (int i = 0; i < 8; i++) PadOptions.slots[i] = i < order.size() ? order.get(i) : -1; for (int i = 0; i < 8; i++) if (PadOptions.slots[i] == to) PadOptions.slots[i] = was; PadOptions.slots[k] = to;
+	/** An attack that lies on another button trades places. */
+	static void put(List<Integer> order, int k, int to) {
+		int was = k < order.size() ? order.get(k) : -1;
+		for (int i = 0; i < 8; i++) PadOptions.slots[i] = i < order.size() ? order.get(i) : -1; for (int i = 0; i < 8; i++) if (PadOptions.slots[i] == to) PadOptions.slots[i] = was; PadOptions.slots[k] = to; PadOptions.save();
 	}
 	@Override public boolean keyPressed(net.minecraft.client.input.KeyEvent e) { if (page > 0 && e.key() == com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE) { show(new PadScreen(0)); return true; } return super.keyPressed(e); }
 	@Override public void extractBackground(GuiGraphicsExtractor g) { super.extractBackground(g); int l = left() - 6, t = top() - 4; g.fill(l, t, l + 332, t + 230, 0xE0101828); g.fill(l, t, l + 332, t + 16, 0xFFE07A1F); }
@@ -54,7 +54,7 @@ public class PadScreen extends Screen {
 		super.extractRenderState(g); int l = left(), t = top(); g.centeredText(font, title, width / 2, t, -1);
 		if (page == 1) { g.text(font, "Super Attacks: hold " + Pad.name(Pad.RT), l, t + 24, 0xFFFFD84A); g.text(font, "Ultimate: hold " + Pad.name(Pad.LT) + " + " + Pad.name(Pad.RT), l + 162, t + 24, 0xFFFFD84A); }
 		if (page != 2) return;
-		int[] b = {Pad.SOUTH, Pad.WEST, Pad.EAST, Pad.NORTH, Pad.RB, Pad.LB, Pad.LS, Pad.RS, Pad.UP, Pad.DOWN}; String[] w = {"Jump, rise. Twice: fly", "Punch, dig (hold)", "Ki blast", "Use, place, talk", "Boost (or power + stick)", "Guard. With stick: dodge", "Meditate. In flight: sink", "Lock on", "Inventory", "Drop the item"};
+		int[] b = {Pad.SOUTH, Pad.WEST, Pad.EAST, Pad.NORTH, Pad.RB, Pad.LB, Pad.LS, Pad.RS, Pad.UP, Pad.DOWN}; String[] w = {"Jump, rise. Twice: fly", "Punch, dig (hold)", "Ki blast", "Use, place, talk", "Dash: run or fly fast", "Guard. With stick: dodge", "Meditate. In flight: sink", "Lock on", "Inventory", "Drop the item"};
 		for (int i = 0; i < b.length; i++) line(g, l, t + 22 + i * 13, b[i], w[i]);
 		line(g, l, t + 152, Pad.CROSS, "Left, right: choose the item");
 		String lt = Pad.name(Pad.LT); g.text(font, "Hold " + lt + ": power", l + 166, t + 22, 0xFFFFD84A); int[] c = {Pad.NORTH, Pad.WEST, Pad.SOUTH, Pad.EAST, Pad.RB, Pad.LB}; String[] v = {"Transform (hold)", "Kaioken (hold)", "Power down", "Instant Transm.", "Charge Ki (hold)", "Lower Ki (hold)"};

@@ -40,7 +40,7 @@ function fightMove(p, s, name) {
 /** A Ki blast: thrown with the right and the left hand in turn. */
 function kiBlast(p, s) { if (!fire(p, s, 1, 1)) return; s.blast = 10; sound(p, "blast", 0.7); s.blastAt = system.currentTick; s.palm = !s.palm; fightMove(p, s, s.palm ? "blast1" : "blast2"); }
 /** Punches are shown with empty hands only; a sword keeps the game's own blow. */
-const fists = p => { const id = held(p)?.typeId; return !id || bare(id) || isBlade(id); };
+const fists = (p, slot) => { const id = (slot === undefined ? held(p) : p.getComponent("minecraft:inventory").container.getItem(slot))?.typeId; return !id || bare(id) || isBlade(id); };
 /** A blow into the air: left and right in turn. A blow that lands shows its own punch of the row. */
 function swung(p) { const s = session(p), now = system.currentTick; if (!s.d || !fists(p) || now - (s.blastAt ?? -99) < 4 || now - (s.struck ?? -99) < 4 || now - (s.swungAt ?? -99) < 3) return; s.swungAt = now; s.left = !s.left; fightMove(p, s, s.left ? "punch1" : "punch2"); }
 world.afterEvents.playerSwingStart?.subscribe(ev => guardRun("swing", () => { if (ev.swingSource && ev.swingSource !== "Attack") return; const p = ev.player; system.run(() => guardRun("swing", () => { if (p.isValid) swung(p); })); }));

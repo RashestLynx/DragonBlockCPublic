@@ -19,7 +19,7 @@
 | Take off, land | **F** | **R**, or **Space twice** | **A twice** (✕, Switch B) | **jump twice** |
 | Up | Space | Space | A | jump |
 | Down | Shift | Shift | press the left stick | sneak |
-| Fast | hold **Ctrl** (*2nd Fn*) while you move | hold **Ctrl** | hold **RB** (R1, R), or **LT** with the left stick | sprint |
+| Fast | hold **Ctrl** (*2nd Fn*) while you move | hold **Ctrl** | hold **RB** (R1, R) | push the stick and press **RB** (R1, R), hand empty |
 
 These are the standard keys. You can see and change yours in *Options > Controls*.
 

@@ -54,8 +54,7 @@ public class CharacterScreen extends Screen {
 		Button kaio = addRenderableWidget(Button.builder(Component.literal(most ? "Kaioken maxed" : "Kaioken " + shown.kaioSkill + ": +1 (" + price + " TP)"), x -> DbcPortClient.send(ActionPayload.LEARN_KAIOKEN, 0)).bounds(l, t + 199, 146, 20).build());
 		kaio.active = !most && shown.tp >= price;
 		{
-			Button f = addRenderableWidget(Button.builder(Component.literal("Go: " + Formulas.pathName(shown.race, shown.path)), x -> DbcPortClient.send(ActionPayload.PATH, 0)).bounds(l + 150, t + 175, 146, 20).build());
-			f.active = shown.nextPath() != shown.path;
+			Button f = addRenderableWidget(Button.builder(Component.literal("Form: " + (shown.goal != 0 ? dbcport.Forms.goalName(shown.race, shown.goal) : Formulas.pathName(shown.race, shown.path))), x -> minecraft.gui.setScreen(new FormScreen())).bounds(l + 150, t + 175, 146, 20).build());
 		}
 		if (minecraft.player.getAttachedOrElse(dbcport.Gear.WEIGHT, 0) != 0 || !dbcport.Gear.looks(minecraft.player).isEmpty()) addRenderableWidget(Button.builder(Component.translatable("dbcport.take_off"), x -> { DbcPortClient.send(ActionPayload.TAKE_OFF, 0); onClose(); }).bounds(l + 150, t + 199, 146, 20).build());
 		boolean max = shown.skill >= Formulas.maxSkill(shown.race);

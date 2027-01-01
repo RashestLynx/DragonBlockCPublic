@@ -1,6 +1,6 @@
 # Every super attack
 
-There are 28 attacks. You use them all the same way.
+There are 60 attacks. You use them all the same way.
 
 *The keys below are those of my version for new Minecraft.*
 
@@ -61,3 +61,35 @@ You can also make up to **four attacks of your own** in the skills menu (**N**):
 | **Final Kamehameha** | beam | 3 s | 20 s | 100% | Beat Vegito (Super Saiyan or Blue) in a Free Battle. Or: Story: Dragon Ball GT, mission "The one-star dragon" | Vegito's beam, the strongest one. |
 | **Stardust Breaker** | ball | 2 s | 10 s | 95% | Beat Gogeta (Super Saiyan) in a Free Battle. Or: Story: Dragon Ball Z: The Movies, mission "Fusion Reborn" | Very fast and explodes. |
 | **Sphere of Destruction** | giant ball | 8 s | 60 s | 100% | Beat Beerus or Champa in a Free Battle | A giant ball of destruction. Eight seconds to charge. |
+| **Super Kamehameha** | beam | 3 s | 20 s | 70% | Beat Goku Super Saiyan, Cell or Uub in a Free Battle | Flies on until it hits something. |
+| **Father-Son Kamehameha** | beam | 3 s | 20 s | 95% | Beat Gohan (Super Saiyan 2) in a Free Battle | Flies on until it hits something. |
+| **x10 Kamehameha** | beam | 3 s | 20 s | 95% | Beat Goku (Super Saiyan 4) in a Free Battle | Flies on until it hits something. |
+| **God Kamehameha** | beam | 3 s | 20 s | 90% | Beat Goku SSJ God or Goku SSJ Blue in a Free Battle | Flies on until it hits something. |
+| **Big Bang Kamehameha** | beam | 3 s | 20 s | 100% | Beat Gogeta (Super Saiyan 4) or Super Gogeta in a Free Battle | Flies on until it hits something. |
+| **Double Sunday** | beam | 3 s | 20 s | 50% | Beat Raditz in a Free Battle | Flies on until it hits something. |
+| **Final Shine Attack** | beam | 3 s | 20 s | 95% | Beat Vegeta (Super Saiyan 4) in a Free Battle | Flies on until it hits something. |
+| **Gamma Burst Flash** | beam | 3 s | 20 s | 100% | Beat Vegeta SSJ Blue in a Free Battle | Flies on until it hits something. |
+| **Final Impact** | beam | 3 s | 20 s | 75% | Beat Majin Vegeta in a Free Battle | Flies on until it hits something. |
+| **Super Galick Gun** | beam | 3 s | 20 s | 80% | Beat Great Ape Vegeta or Copy Vegeta in a Free Battle | Flies on until it hits something. |
+| **Super Masenko** | beam | 3 s | 20 s | 75% | Beat Gohan (Super Saiyan) in a Free Battle | Flies on until it hits something. |
+| **Gigantic Roar** | beam | 3 s | 20 s | 100% | Beat Broly Legendary in a Free Battle | Flies on until it hits something. |
+| **Eraser Cannon** | ball | 2 s | 10 s | 80% | Beat Broly (Z) in a Free Battle | Aim well, it flies on until it hits something. |
+| **Omega Blaster** | giant ball | 8 s | 60 s | 100% | Beat Legendary Super Saiyan Broly in a Free Battle | Big and slow, and it hits everybody near the impact. |
+| **Blaster Meteor** | barrage | 0.2 s | 0.2 s | 35% | Beat Broly Buff SSJ or Broly Legendary in a Free Battle | Many small shots, good against a moving enemy. |
+| **Death Ball** | giant ball | 8 s | 60 s | 90% | Beat Golden Freeza, Frieza or Cooler in a Free Battle | Big and slow, and it hits everybody near the impact. |
+| **Death Saucer** | disc | 4 s | 5 s | 60% | Beat Mecha Frieza in a Free Battle | Flies to the point you look at. |
+| **Planet Burst** | giant ball | 8 s | 60 s | 95% | Beat Kid Majin Buu in a Free Battle | Big and slow, and it hits everybody near the impact. |
+| **Finish Buster** | ball | 2 s | 10 s | 75% | Beat Trunks (GT) or Trunks (boy, Super Saiyan) in a Free Battle | Aim well, it flies on until it hits something. |
+| **Heat Dome Attack** | close attack | 5 s | 45 s | 95% | Beat Trunks Super Saiyan in a Free Battle | Hits everybody around you, so get close first. |
+| **Break Cannon** | beam | 3 s | 20 s | 60% | Beat Nappa in a Free Battle | Flies on until it hits something. |
+| **Photon Flash** | beam | 3 s | 20 s | 65% | Beat Android #17 or Android #20 in a Free Battle | Flies on until it hits something. |
+| **Hell's Flash** | beam | 3 s | 20 s | 85% | Beat Android #16 in a Free Battle | Flies on until it hits something. |
+| **Recoome Eraser Gun** | beam | 3 s | 20 s | 75% | Beat Recoome in a Free Battle | Flies on until it hits something. |
+| **Crusher Ball** | ball | 2 s | 10 s | 55% | Beat Jeice in a Free Battle | Aim well, it flies on until it hits something. |
+| **Infinity Bullet** | barrage | 0.2 s | 0.2 s | 30% | Beat Android #18 in a Free Battle | Many small shots, good against a moving enemy. |
+| **Final Explosion** | close attack | 5 s | 45 s | 100% | Beat Majin Vegeta in a Free Battle | Hits everybody around you, so get close first. |
+| **Super Spirit Bomb** | giant ball | 8 s | 60 s | 100% | Beat Goku (GT) in a Free Battle | Big and slow, and it hits everybody near the impact. |
+| **Chaos Beam** | thin ray | 1 s | 3 s | 70% | Beat Frost in a Free Battle | Very fast and hard to dodge. |
+| **Majin Kamehameha** | beam | 3 s | 20 s | 80% | Beat Evil Majin Buu or Super Majin Buu Gotenks in a Free Battle | Flies on until it hits something. |
+| **Explosive Demon Wave** | beam | 3 s | 20 s | 80% | Beat Piccolo Jr. or King Piccolo in a Free Battle | Flies on until it hits something. |
+| **Milky Cannon** | beam | 3 s | 20 s | 65% | Beat Ginyu in a Free Battle | Flies on until it hits something. |
