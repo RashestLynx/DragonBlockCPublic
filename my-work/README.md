@@ -73,5 +73,6 @@ These are my own ideas, not parts of the original mod:
 - **Screen display for Bedrock:** [hudui.py](bedrock-mechanics/hudui.py) cuts one line of text into bars, names and buttons.
 - **Controller prompts:** grey bars with the buttons of the controller you hold, PlayStation, Xbox or Switch. Drawn by [padart.py](controller-prompts/padart.py), shown by [Pad.java](code-java/controller/Pad.java) and [hudui.py](bedrock-mechanics/hudui.py).
 - **Charging Ki:** holding the button fills the Ki again, fast in good shape, slowly with little health and stamina: [Java](bedrock-mechanics/KiCharge.java), [Bedrock](bedrock-mechanics/ki-charge.js).
+- **Cheats:** a page in the controller menu and typed commands: everything at the top and unlocked, any level, any number of Training Points, every form, skill and attack, a finished or a fresh story. The character is saved before the first cheat, and undo brings it back. [Java](code-java/cheats/Cheats.java) with its [page](code-java/cheats/CheatScreen.java), [Bedrock](bedrock-mechanics/cheats.js).
 
 The files are for reading and learning. They are pieces of a bigger project, so they don't run alone.

@@ -83,7 +83,7 @@ for n in('training_grips','clean_sheets','dried_sardine','garden_shears'): put(A
 put(P+'tools/training_text.json','training-items'); put(A+'models/item/training_drone.json','training-items')
 # ---- code: what the original does not have ----
 J=dict((os.path.basename(f)[:-5],f) for f in glob.glob(P+'src/**/*.java',recursive=True))
-for d,l in {'ki-clash':'Clash ClashCamera CameraMixin ClashTest','map-and-worlds':'WorldMap WorldMaker SeedSearch WorldTypeMixin','controller':'Pad PadOptions PadScreen PadGame KeyMappingAccessor MouseHandlerAccessor MouseHandlerMixin KeyboardInputMixin PadTest','fusion-and-training':'Fusion Training PlayerNameMixin','gun':'GunArmMixin','pages':'CharacterScreen FreeScreen GravityScreen GroupScreen LookScreen SkillScreen StoryScreen WishScreen','fighting':'Melee Moves RushHook','lock-on':'LockOn','town':'Town','player':'LocalPlayerMixin HandMixin PlayerModelMixin AbstractClientPlayerMixin ServerGamePacketListenerMixin','filming':'Film FilmCamera FilmCameraMixin FilmClockMixin FilmSkinMixin DragonBallsAccess FusionAccess StoryAccess'}.items():
+for d,l in {'ki-clash':'Clash ClashCamera CameraMixin ClashTest','map-and-worlds':'WorldMap WorldMaker SeedSearch WorldTypeMixin','controller':'Pad PadOptions PadScreen PadGame KeyMappingAccessor MouseHandlerAccessor MouseHandlerMixin KeyboardInputMixin PadTest','fusion-and-training':'Fusion Training PlayerNameMixin','gun':'GunArmMixin','cheats':'Cheats CheatScreen','pages':'CharacterScreen FreeScreen GravityScreen GroupScreen LookScreen SkillScreen StoryScreen WishScreen','fighting':'Melee Moves RushHook','lock-on':'LockOn','town':'Town','player':'LocalPlayerMixin HandMixin PlayerModelMixin AbstractClientPlayerMixin ServerGamePacketListenerMixin','filming':'Film FilmCamera FilmCameraMixin FilmClockMixin FilmSkinMixin DragonBallsAccess FusionAccess StoryAccess'}.items():
     for n in l.split(): put(J[n],'code-java/'+d)
 # ---- our own mechanics of the Bedrock version, cut out of the big script by their first and last lines ----
 put(A+'moves.json','code-java/fighting')
@@ -94,6 +94,7 @@ def cut(src,out,head,*spans):
         assert t.count(a)==1 and t.count(b)>=1,(a,b); i=t.index(a); j=t.index(b,i); o.append(t[i:j].rstrip()+'\n')
     os.makedirs(O+'/bedrock-mechanics',exist_ok=True); open(O+'/bedrock-mechanics/'+out,'w',encoding='utf8',newline='\n').write('\n'.join(o))
 JS='dbc-bedrock/src/main.js'; NOTE=' Cut out of a bigger script: the helpers it calls are not here, so it does not run alone.\n'
+cut(JS,'cheats.js','// Cheats: max everything, any level, any number of Training Points, every form, skill and attack, and undo.'+NOTE,('// ---- Cheats (the user','const lookMenu'))
 cut(JS,'fighting.js','// Five punches in a row, the rush, vanishing by a guard at the last moment, and showing the moves.'+NOTE,('/** Not in the original (Java: Melee.java','function melee('),('/** Locked on, a pose is played','function pose('),('/** One of the fighting moves','/** Dash (Skills.tick)'))
 cut(JS,'ki-clash.js','// Two strong attacks that meet push each other.'+NOTE,('// ---- Ki clashes','// ---- Forms ----'))
 cut(JS,'lock-on.js','// Lock on: camera, marker, and the fighter who always faces the opponent.'+NOTE,('// ---- Lock on (the user','// ---- Fighting with empty hands'))
