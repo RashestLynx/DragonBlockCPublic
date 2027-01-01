@@ -10,7 +10,7 @@ import net.minecraft.network.chat.Component;
 /** Body and face: a man's or a woman's body, skin, nose, mouth, eyes. Opened from the character page. */
 public class LookScreen extends Screen {
 	private static final String[] FIGURES = {"My own skin", "Man", "Woman"};
-	private static final String[] ROWS = {"far apart", "close", "apart, lower", "close, lower", "apart, higher", "close, higher", "off"};
+	private static final String[] ROWS = {"automatic", "close", "apart, lower", "close, lower", "apart, higher", "close, higher", "off", "far apart"};
 	private final CharacterScreen back;
 	public LookScreen(CharacterScreen back) { super(Component.literal("Body and face")); this.back = back; }
 	@Override public boolean isPauseScreen() { return false; }

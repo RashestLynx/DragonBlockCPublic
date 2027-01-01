@@ -1,6 +1,6 @@
 """Draws the controller pictures. python pictures.py OUTFOLDER"""
 import sys,os,glob; from PIL import Image,ImageDraw,ImageFont
-O=sys.argv[1]; os.makedirs(O,exist_ok=True); F=glob.glob(os.path.expanduser('~/.claude/plugins/cache/universal-modder/universal-modder/*/um/fonts'))[0]
+O=sys.argv[1]; os.makedirs(O,exist_ok=True); F=glob.glob(os.path.expanduser('~/fonts/universal-modder/universal-modder/*/um/fonts'))[0]
 B=lambda s:ImageFont.truetype(F+'/SpaceGrotesk-Bold.ttf',s); M=lambda s:ImageFont.truetype(F+'/SpaceGrotesk-Medium.ttf',s)
 OR,YE,WH,SO,BG,PA=(255,138,31),(255,221,64),(255,255,255),(176,188,206),(13,18,32),(28,37,60)
 TINT={'xbox':[(108,194,74),(229,72,60),(60,140,229),(242,194,48)],'ps':[(127,168,240),(240,112,112),(229,138,200),(80,208,168)],'switch':[(232,232,232)]*4}

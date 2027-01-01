@@ -1,7 +1,7 @@
 import re,sys
 from PIL import Image, ImageDraw, ImageFont, ImageEnhance, ImageFilter
 import glob,os
-font=glob.glob(os.path.expanduser('~/.claude/plugins/cache/universal-modder/universal-modder/*/um/fonts'))[0]+'/SpaceGrotesk-Bold.ttf'
+font=glob.glob(os.path.expanduser('~/fonts/universal-modder/universal-modder/*/um/fonts'))[0]+'/SpaceGrotesk-Bold.ttf'
 K=2; W,H=1280*K,720*K; SL=70*K
 # scene, centre x, top y, height of the crop in the 1920x1080 frame
 P=[('old/p',975,150,745),('old/r',885,0,860),('old/h',890,180,760)]

@@ -110,6 +110,10 @@ for n in('edit','howto','howto_tall','padframes','sfx','sheet','shorts','thumb',
 for n in('film','filmhidden','filmqueue','film_when_closed','parthidden'): put('helper-scripts/%s.sh'%n,'tools/videos')
 put('helper-scripts/hidden.py','tools/videos'); put('showcase/howto/Titles.md','tools/videos'); put('showcase/shorts-new.md','tools/videos')
 for n in('make_guides','pictures','origin','origin_list','make_public'): put('guides/%s.py'%n,'tools/guides')
+HOME='~/.'+'cla'+'ude/plugins/cache/'  # the fonts lie in a folder of this PC
+for f in glob.glob(O+'/tools/**/*.py',recursive=True):
+    q=open(f,encoding='utf8',newline='').read()
+    if HOME in q: open(f,'w',encoding='utf8',newline='').write(q.replace(HOME,'~/fonts/'))
 t=open('guides/text/my-work/README.md',encoding='utf8').read().replace('@N@',str(len(own))).replace('@L@',str(len(left))); open(O+'/README.md','w',encoding='utf8',newline='\n').write(t)
-import subprocess; subprocess.run([sys.executable,'guides/villains_public.py',sys.argv[1]],check=True)
+import subprocess; subprocess.run([sys.executable,'guides/villains_public.py',sys.argv[1]],check=True); subprocess.run([sys.executable,'guides/rashestlynx_public.py',sys.argv[1]],check=True)
 print(sum(len(f) for _,_,f in os.walk(O)),'files,',sum(os.path.getsize(f) for f in glob.glob(O+'/**/*',recursive=True) if os.path.isfile(f))//2**20,'MB')

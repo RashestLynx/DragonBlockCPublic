@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace('\\', '/')
 FILM = [f'{R}/showcase/film']
 SND = f'{R}/dbc-port/src/main/resources/assets/dbcport/sounds'; T = f'{R}/showcase/work'; os.makedirs(T, exist_ok=True)
-FONTS = glob.glob(os.path.expanduser('~/.claude/plugins/cache/universal-modder/universal-modder/*/um/fonts'))[0]
+FONTS = glob.glob(os.path.expanduser('~/fonts/universal-modder/universal-modder/*/um/fonts'))[0]
 B = lambda s: ImageFont.truetype(f'{FONTS}/SpaceGrotesk-Bold.ttf', s); M = lambda s: ImageFont.truetype(f'{FONTS}/SpaceGrotesk-Medium.ttf', s)
 ORANGE, TEAL, WHITE, SOFT = (255, 138, 31), (40, 214, 214), (255, 255, 255), (214, 222, 232)
 OLD, NEW = ('FROM THE ORIGINAL MOD', ORANGE), ('ADDED IN MY VERSION', TEAL)

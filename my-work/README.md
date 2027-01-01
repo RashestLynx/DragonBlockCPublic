@@ -14,6 +14,7 @@ This is an unofficial fan project, not made or approved by JinGames, Mojang or t
 | [other-worlds](other-worlds) | Settings for Namek, Otherworld, Vegeta, the Null Realm and the Time Chamber |
 | [characters](characters) | 189 new characters: shapes, pictures, and the scripts that draw them |
 | [villains](villains) | Ten villains of my own in two gangs, and the second forms of their leaders |
+| [rashestlynx](rashestlynx) | RashestLynx's Hair in all its forms, RashestLynx's Beard and ten more, eyes that change with the form, and two skins |
 | [stories](stories) | The texts of eight new sagas |
 | [training-items](training-items) | Pictures and texts for Whis's training, and the training drone of the gravity room |
 | [code-java](code-java) | Fighting moves, lock-on, Ki clashes, controller, map, fusion, townspeople with daily jobs, menu pages, the straight gun, filming |

@@ -3,7 +3,7 @@ import glob, os
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 HERE = os.path.dirname(os.path.abspath(__file__)); IN = HERE + '/tall/padraw'; OUT = HERE + '/tall'
-F = lambda s: ImageFont.truetype(glob.glob(os.path.expanduser('~/.claude/plugins/cache/universal-modder/universal-modder/*/um/fonts'))[0] + '/SpaceGrotesk-Bold.ttf', s)
+F = lambda s: ImageFont.truetype(glob.glob(os.path.expanduser('~/fonts/universal-modder/universal-modder/*/um/fonts'))[0] + '/SpaceGrotesk-Bold.ttf', s)
 A = 40 # ticks to transform
 def pressed(s, t):
     if s == 'pad0': return {'LS': (0, -1)} | ({'RS': (-.6, 0)} if t >= 12 else {})
