@@ -20,15 +20,21 @@ public final class Melee {
 	/** A rush reaches from here to there. */
 	public static final double NEAR = 3.2, FAR = 10;
 	/** The moves as moves.py lists them: 1 to 5 the punches of a row, then two rushes, the block and a hit on the block. */
-	public static final int RUSH = 6, GUARD = 8, GUARD_HIT = 9;
+	public static final int RUSH = 6, GUARD = 8, GUARD_HIT = 9, BLAST = 10, DODGE = 12, INSTANT = 13, HURT = 14, MEDITATE = 15;
 	/** Which move a player shows, for everyone near: the lowest four bits; the rest only counts, so that the same move can start again. */
 	private static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<Integer> MOVE = net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.create(DbcPort.id("move"), b -> b.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_INT.cast(), net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate.all()));
 	static void init() {}
 	public static int move(net.minecraft.world.entity.player.Player p) { return p.getAttachedOrElse(MOVE, 0); }
-	public static void show(ServerPlayer p, int move) { if (DbcPort.busy(DbcPort.pose(p))) return; p.setAttached(MOVE, (move(p) >> 4) + 1 << 4 & 0xFFFF0 | move); }
+	public static void show(ServerPlayer p, int move) { if (DbcPort.busy(DbcPort.pose(p))) return; of(p).shown = p.tickCount; p.setAttached(MOVE, (move(p) >> 4) + 1 << 4 & 0xFFFF0 | move); }
+	/** A Ki blast: thrown with the right and the left hand in turn. */
+	static void blast(ServerPlayer p) { State s = of(p); s.palm = !s.palm; show(p, s.palm ? BLAST : BLAST + 1); }
+	/** A blow that got through; it never cuts a move of one's own short. */
+	static void hurt(ServerPlayer p) { State s = of(p); if (DbcPort.pose(p) != DbcPort.POSE_GUARD && (p.tickCount - s.shown > 8 || (move(p) & 15) == MEDITATE)) show(p, HURT); }
+	/** Shown as long as one sits still. */
+	static void meditate(ServerPlayer p, boolean on) { boolean now = (move(p) & 15) == MEDITATE; if (on && !now && p.tickCount - of(p).shown > 8) show(p, MEDITATE); else if (!on && now) p.setAttached(MOVE, (move(p) >> 4) + 1 << 4 & 0xFFFF0); }
 	/** A blow into the air: left and right in turn. */
 	static void swung(ServerPlayer p) { State s = of(p); if (!DbcPort.get(p).created() || !p.getMainHandItem().isEmpty() || p.tickCount - s.at < 4 || p.tickCount - s.swung < 3) return; s.swung = p.tickCount; s.left = !s.left; show(p, s.left ? 1 : 2); }
-	private static final class State { UUID on; int n, at = -99, vanished = -99, rushed = -99, swung = -99; boolean left, low; }
+	private static final class State { UUID on; int n, at = -99, vanished = -99, rushed = -99, swung = -99, shown = -99; boolean left, low, palm; }
 	private static final Map<UUID, State> ALL = new HashMap<>();
 	private static State of(ServerPlayer p) { State s = ALL.computeIfAbsent(p.getUUID(), k -> new State()); if (s.at > p.tickCount || s.vanished > p.tickCount || s.rushed > p.tickCount) ALL.put(p.getUUID(), s = new State()); return s; }
 	static void stop(ServerPlayer p) { ALL.remove(p.getUUID()); }

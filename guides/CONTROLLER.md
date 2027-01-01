@@ -17,9 +17,9 @@ You can do everything with an Xbox, PlayStation or Switch controller. The idea c
 | Punch, dig (hold) | X | □ | Y |
 | Ki blast | B | ○ | A |
 | Use, place, talk | Y | △ | X |
-| Sprint, fast flight | LB | L1 | L |
-| Guard. With the left stick: dodge | RB | R1 | R |
-| Sneak. Flying: down | left stick, press | L3 | left stick, press |
+| Sprint, fast flight | LT + left stick, or RB | L2 + left stick, or R1 | ZL + left stick, or R |
+| Guard. With the left stick: dodge | LB | L1 | L |
+| Hold: meditate. Flying: down | left stick, press | L3 | left stick, press |
 | Lock on | right stick, press | R3 | right stick, press |
 | Choose the item | D-pad left, right | same | same |
 | Inventory | D-pad up | same | same |

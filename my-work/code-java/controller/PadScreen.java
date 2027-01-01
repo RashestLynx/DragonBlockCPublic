@@ -54,7 +54,7 @@ public class PadScreen extends Screen {
 		super.extractRenderState(g); int l = left(), t = top(); g.centeredText(font, title, width / 2, t, -1);
 		if (page == 1) { g.text(font, "Super Attacks: hold " + Pad.name(Pad.RT), l, t + 24, 0xFFFFD84A); g.text(font, "Ultimate: hold " + Pad.name(Pad.LT) + " + " + Pad.name(Pad.RT), l + 162, t + 24, 0xFFFFD84A); }
 		if (page != 2) return;
-		int[] b = {Pad.SOUTH, Pad.WEST, Pad.EAST, Pad.NORTH, Pad.LB, Pad.RB, Pad.LS, Pad.RS, Pad.UP, Pad.DOWN}; String[] w = {"Jump, rise. Twice: fly", "Punch, dig (hold)", "Ki blast", "Use, place, talk", "Boost: sprint, fast flight", "Guard. With stick: dodge", "Meditate. In flight: sink", "Lock on", "Inventory", "Drop the item"};
+		int[] b = {Pad.SOUTH, Pad.WEST, Pad.EAST, Pad.NORTH, Pad.RB, Pad.LB, Pad.LS, Pad.RS, Pad.UP, Pad.DOWN}; String[] w = {"Jump, rise. Twice: fly", "Punch, dig (hold)", "Ki blast", "Use, place, talk", "Boost (or power + stick)", "Guard. With stick: dodge", "Meditate. In flight: sink", "Lock on", "Inventory", "Drop the item"};
 		for (int i = 0; i < b.length; i++) line(g, l, t + 22 + i * 13, b[i], w[i]);
 		line(g, l, t + 152, Pad.CROSS, "Left, right: choose the item");
 		String lt = Pad.name(Pad.LT); g.text(font, "Hold " + lt + ": power", l + 166, t + 22, 0xFFFFD84A); int[] c = {Pad.NORTH, Pad.WEST, Pad.SOUTH, Pad.EAST, Pad.RB, Pad.LB}; String[] v = {"Transform (hold)", "Kaioken (hold)", "Power down", "Instant Transm.", "Charge Ki (hold)", "Lower Ki (hold)"};

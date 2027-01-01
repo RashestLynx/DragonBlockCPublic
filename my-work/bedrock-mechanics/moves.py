@@ -15,8 +15,20 @@ MOVES={
  'rush2':dict(to=14,len=17,keys=[[0,A(-20,0,10),A(-20,0,-10),0,A(20),A(-24),0,14],[1.5,A(30,0,22),A(30,0,-22),0,A(8),A(26),-60,68],[14,A(34,0,18),A(34,0,-18),0,A(4),A(18),-62,72]]),
  # the block: forearms crossed before the face, knees bent, the head tucked in; a hit pushes the arms back
  'guard':dict(to=0,len=0,keys=[[0,A(-60,-20),A(-55,20),0,A(6),A(-6),0,0],[1.5,A(-122,-52),A(-104,50),0,A(20,0,5),A(-24,0,-5),16,7],[3,A(-116,-48),A(-98,46),0,A(18,0,5),A(-22,0,-5),13,6]]),
- 'guardhit':dict(to=5,len=7,keys=[[0,A(-116,-48),A(-98,46),0,A(18,0,5),A(-22,0,-5),13,6],[1,A(-136,-40),A(-118,38),10,A(6,0,6),A(-34,0,-6),24,-9],[2.4,A(-130,-42),A(-112,40),6,A(10,0,6),A(-30,0,-6),20,-5],[5,A(-116,-48),A(-98,46),0,A(18,0,5),A(-22,0,-5),13,6]])}
-ORDER=['','punch1','punch2','punch3','punch4','punch5','rush1','rush2','guard','guardhit']; assert set(ORDER[1:])==set(MOVES)
+ 'guardhit':dict(to=5,len=7,keys=[[0,A(-116,-48),A(-98,46),0,A(18,0,5),A(-22,0,-5),13,6],[1,A(-136,-40),A(-118,38),10,A(6,0,6),A(-34,0,-6),24,-9],[2.4,A(-130,-42),A(-112,40),6,A(10,0,6),A(-30,0,-6),20,-5],[5,A(-116,-48),A(-98,46),0,A(18,0,5),A(-22,0,-5),13,6]]),
+ # a Ki blast from the open palm, right and left in turn, the other hand back at the hip
+ 'blast1':dict(to=6,len=9,keys=[[0,A(-35,-25,8),A(-60,26),22,A(18),A(-18),0,-2],[1.2,A(-92,3),A(24,14,-10),-34,A(30),A(-28),0,8],[4,A(-90,3),A(26,14,-10),-32,A(30),A(-28),0,7],[6,A(-64,-20),A(-48,24),-6,A(18),A(-18),0,2]]),
+ 'blast2':dict(to=6,len=9,keys=[[0,A(-60,-26),A(-35,25,-8),-22,A(-18),A(18),0,-2],[1.2,A(24,-14,10),A(-92,-3),34,A(-28),A(30),0,8],[4,A(26,-14,10),A(-90,-3),32,A(-28),A(30),0,7],[6,A(-48,-24),A(-64,20),6,A(-18),A(18),0,2]]),
+ # a quick step out of the way: low, one shoulder turned in, the arms close
+ 'dodge':dict(to=7,len=10,keys=[[0,A(-50,-24),A(-50,24),10,A(-10),A(14),0,2],[1.4,A(-84,-38),A(-58,40),42,A(-38,0,6),A(36,0,-6),8,16],[5,A(-80,-38),A(-56,40),38,A(-34,0,6),A(32,0,-6),8,13],[7,A(-60,-28),A(-50,28),10,A(-12),A(12),2,4]]),
+ # arriving from an Instant Transmission: two fingers still at the forehead, the other arm down
+ 'instant':dict(to=9,len=14,keys=[[0,A(-132,-42),A(4,0,-8),0,A(4),A(-4),6,0],[6,A(-132,-42),A(4,0,-8),0,A(4),A(-4),6,0],[9,A(-80,-30,6),A(2,0,-8),0,A(4),A(-4),0,0]]),
+ # a blow that got through: the head thrown back, the arms flung out
+ 'hurt':dict(to=4,len=7,keys=[[0,A(-20,0,14),A(-20,0,-14),0,A(6),A(-6),0,0],[1,A(-46,0,42),A(-34,0,-38),-16,A(-22),A(20),-24,-12],[2.6,A(-38,0,34),A(-28,0,-32),-12,A(-18),A(16),-18,-9],[4,A(-22,0,14),A(-18,0,-14),-3,A(-6),A(6),-4,-2]]),
+ # meditation, held: floating with crossed legs, the hands on the knees, the head a little down
+ 'meditate':dict(to=0,len=0,keys=[[0,A(-10,0,6),A(-10,0,-6),0,A(-10),A(-10),0,0],[6,A(-40,-10,10),A(-40,10,-10),0,A(-80,-24),A(-87,24),12,0]]),
+}
+ORDER=['','punch1','punch2','punch3','punch4','punch5','rush1','rush2','guard','guardhit','blast1','blast2','dodge','instant','hurt','meditate']; assert set(ORDER[1:])==set(MOVES)
 for m in MOVES.values():
     for k in m['keys']:
         for a in(k[1],k[2]): a[1]-=k[3]

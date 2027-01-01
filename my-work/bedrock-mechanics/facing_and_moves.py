@@ -41,6 +41,6 @@ for k_,m_ in FIGHT.items():
         for lk in(0,1):
             rush=k_.startswith('rush')
             if lk and not air and not rush: continue # on foot the turn of the lock is an animation of its own
-            n_=k_+('_fly' if air else '')+('_lock' if lk else ''); POSE[n_]=fight_(m_,air,lk,rush); LENGTH[n_]=20.0 if k_.startswith('guard') else m_['len']/20
+            n_=k_+('_fly' if air else '')+('_lock' if lk else ''); POSE[n_]=fight_(m_,air,lk,rush); LENGTH[n_]=20.0 if k_.startswith('guard') or not m_['len'] else m_['len']/20
 FOOT="(query.property('dbc:face') > 0 && query.property('dbc:face') < 361)" # 20 s long like the held poses (a looping one ended as soon as any other animation did), until the script puts the empty one in its place. It must override: the game plays an animation started by a script twice over on one's own figure, and added up the turn was double
 w(RP+'/animations/dbc_lock.json',{'format_version':'1.8.0','animations':{'animation.dbc.lock':{'animation_length':20.0,'override_previous_animation':True,'bones':{'root':{'rotation':['%s ? 14*math.min(%s,0.0)*math.min(1.0,query.ground_speed) : 0.0'%(FOOT,WAY),TURNS.replace("query.property('dbc:face') > 0 ?",FOOT+' ?'),0]},'head':{'rotation':['%s ? %s : %s'%(FOOT,NOD,HX),'%s ? 0.0 : %s'%(FOOT,HY),0]}}}}})

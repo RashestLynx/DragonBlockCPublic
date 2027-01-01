@@ -153,7 +153,7 @@ public final class Pad {
 		// Left trigger: transformations and Ki
 		boolean power = l && !r;
 		hold(DbcPortClient.ASCEND, power && down[NORTH]); hold(DbcPortClient.KAIOKEN, power && down[WEST]);
-		hold(DbcPortClient.RELEASE, power && (down[RB] || down[LB])); hold(DbcPortClient.LOWER, power && down[LB] || ride && plain && down[RB]);
+		hold(DbcPortClient.RELEASE, power && (down[RB] || down[LB])); hold(DbcPortClient.LOWER, power && down[LB] || ride && plain && down[LB]);
 		if (power) {
 			if (hit(SOUTH)) tap(DbcPortClient.DESCEND); if (hit(EAST)) tap(DbcPortClient.INSTANT); if (hit(UP)) tap(DbcPortClient.PATH); if (hit(LEFT)) tap(DbcPortClient.FUSE); if (hit(RIGHT)) tap(DbcPortClient.WEAPON); if (hit(DOWN)) tap(DbcPortClient.ABSORB);
 			if (hit(LS)) tap(o.keyTogglePerspective); if (hit(RS)) tap(o.keyPickItem);
@@ -177,7 +177,7 @@ public final class Pad {
 	/** The right stick, sideways: while locked on it takes the next opponent. */
 	static float lookX() { return pad == 0 || shown != null ? 0 : rx; }
 	/** The guard, held on the right shoulder button. */
-	static boolean guard() { return down[RB] && !down[LT] && !down[RT] && shown == null && !Minecraft.getInstance().player.isPassenger(); }
+	static boolean guard() { return down[LB] && !down[LT] && !down[RT] && shown == null && !Minecraft.getInstance().player.isPassenger(); }
 	/** Guarding and pushing the stick: a step to that side. */
 	static boolean dodge() { return flick; }
 
@@ -185,7 +185,7 @@ public final class Pad {
 	public static float[] move() { return pad == 0 || shown != null || lx == 0 && ly == 0 ? null : new float[] {-ly, -lx}; }
 	public static boolean jump() { return !SkillControl.quiet() && shown == null && down[SOUTH] && !down[LT] && !down[RT]; }
 	public static boolean sneak(LocalPlayer p) { return shown == null && down[LS] && !down[LT]; }
-	public static boolean boost() { return shown == null && down[LB] && !down[LT]; }
+	public static boolean boost() { return shown == null && !down[RT] && (down[LT] ? Math.hypot(lx, ly) > 0.5 : down[RB]); } // as in Xenoverse 2: LT and the stick
 	public static boolean boostFlight(LocalPlayer p) { return boost() && dbcport.Flight.mode(p) != 0; }
 
 	// ---- sets of attacks ----

@@ -35,7 +35,7 @@ public final class Moves {
 		if (SEEN.size() > 64) SEEN.clear(); Seen s = SEEN.computeIfAbsent(p.getUUID(), k -> { Seen n = new Seen(); n.move = Melee.move(p); return n; }); float t = p.tickCount + pt; int m = Melee.move(p), pose = DbcPort.pose(p);
 		if (s.since > t || s.up > t) s.since = s.up = -99; // a new life starts to count again
 		if (m != s.move) { s.move = m; s.since = t; } if (pose != s.pose) { if (pose == DbcPort.POSE_GUARD) s.up = t; s.pose = pose; }
-		if (DbcPort.busy(pose)) return null; int k = m & 15; float age = t - s.since; if (k > 0 && k < ALL.length && age < (k == Melee.GUARD_HIT && pose == DbcPort.POSE_GUARD ? ALL[k].to : ALL[k].len)) return at(ALL[k], age);
+		if (DbcPort.busy(pose)) return null; int k = m & 15; float age = t - s.since; if (k == Melee.MEDITATE) return at(ALL[k], age); if (k > 0 && k < ALL.length && age < (k == Melee.GUARD_HIT && pose == DbcPort.POSE_GUARD ? ALL[k].to : ALL[k].len)) return at(ALL[k], age);
 		return pose == DbcPort.POSE_GUARD ? at(ALL[Melee.GUARD], t - s.up) : null;
 	}
 	private static float[] at(Move m, float age) {
