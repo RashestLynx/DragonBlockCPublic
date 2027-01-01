@@ -1,5 +1,23 @@
 # Dragon Block C guides and controller setup
 
+## I asked JinGames
+
+Before anything else: I asked the makers whether I may share my version for new Minecraft. Their answer was no, and I respect it. My version stays private, and there is no download of it here.
+
+**1. My question**
+
+![My email to JinGames: may I keep my private version, publish an update guide, and share the new version?](guides/emails/1-my-email.png)
+
+**2. The answer from JinGames**
+
+![JinGames: private projects are fine as long as they are not released to the public in any way, no guide on updating their mods, and no sharing or continuing of their projects.](guides/emails/2-answer-from-jingames.png)
+
+**3. My reply**
+
+![My reply: I understand and respect the answer. My version stays private and I will not publish the guide.](guides/emails/3-my-reply.png)
+
+## What this page is
+
 **Dragon Block C** turns Minecraft into Dragon Ball: pick a race, train, fly, transform and fire super attacks. This page shows you how to set it up and how to play it, also with a controller.
 
 ## How to set up the mod
