@@ -120,7 +120,7 @@ public final class Pad {
 	/** Pressed now, and again and again while held. */
 	private static boolean step(int b) { return hit(b) || down[b] && held[b] > 7 && held[b] % 2 == 0; }
 	public static void tick(Minecraft mc) {
-		Screen s = mc.gui.screen();
+		Screen s = mc.gui.screen(); if (mc.player == null) body = -1; // the health of the last world is no hit in the next one
 		for (int i = 0; i < COUNT; i++) { before[i] = down[i]; boolean b = now[i] || latch[i]; latch[i] = false; if (!b) mute[i] = false; down[i] = b && !mute[i]; held[i] = down[i] ? held[i] + 1 : 0; }
 		if (s != shown) { // whatever is still pressed belonged to the last screen
 			boolean was = shown == null, own = clicked >= 0; shown = s; fresh = true; Keys.open = false; if (own) { clicked = -1; }
@@ -171,7 +171,7 @@ public final class Pad {
 		}
 		air = Math.min(99, air + 1); if (flying(p) || ride) sneak = false;
 		double n = Math.hypot(lx, ly); flick = guard() && n > 0.7 && stick < 3; stick = n > 0.5 ? stick + 1 : 0;
-		int b = d.body; if (body >= 0 && b < body && active && PadOptions.rumble && pad != 0) { float hard = Math.min(1, 0.25F + 4F * (body - b) / Math.max(1, d.maxBody())); short v = (short) (int) (hard * 0xFFFF); SDLGamepad.SDL_RumbleGamepad(pad, v, v, 160); } body = b;
+		int b = d.body; if (d.created() && body >= 0 && b < body && active && PadOptions.rumble && pad != 0) { float hard = Math.min(1, 0.25F + 4F * (body - b) / Math.max(1, d.maxBody())); short v = (short) (int) (hard * 0xFFFF); SDLGamepad.SDL_RumbleGamepad(pad, v, v, 160); } body = d.created() ? b : -1;
 	}
 	/** Which place in the set each face button has: A, B, X, Y. */
 	private static final int[] FACE = {0, 1, 2, 3};

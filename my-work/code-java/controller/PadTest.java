@@ -129,6 +129,15 @@ final class PadTest {
 		}
 		System.out.println("[DBC-TEST] NEW PART PASSED");
 	}
+	/** From a world with a fighter into a new one without, the controller in the hand all the time: the rumble once took the lost fighter's health for a hit and crashed. */
+	static void worlds(ClientGameTestContext c) {
+		plug(c);
+		for (int i = 0; i < 2; i++) {
+			try (TestSingleplayerContext w = c.worldBuilder().create()) { TestServerContext s = w.getServer(); PlaythroughTest.hero(s); stick(c, 0, 0.9, 0); c.waitTicks(20); yes("the controller is used", c.computeOnClient(m -> Pad.active()), ""); PlaythroughTest.edit(s, x -> x.body -= 50); c.waitTicks(10); yes("the fighter is there", c.computeOnClient(m -> dbcport.DbcPort.get(m.player).created()), ""); }
+			try (TestSingleplayerContext w = c.worldBuilder().create()) { c.waitTicks(40); yes("a new world without a fighter", c.computeOnClient(m -> m.player != null && !dbcport.DbcPort.get(m.player).created() && Pad.active()), ""); }
+		}
+		stick(c, 0, 0, 0); System.out.println("[DBC-TEST] NEW PART PASSED");
+	}
 	/** The names follow the controller: an Xbox, a PlayStation and a Switch one, plugged in, used and pulled out. */
 	static void kinds(ClientGameTestContext c) {
 		c.runOnClient(m -> SDLHints.SDL_SetHint(SDLHints.SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1")); int[][] makers = {{0x045E, 0x028E}, {0x054C, 0x0CE6}, {0x057E, 0x2009}}; String[] south = {"A", "\u2715", "B"}, left = {"LT", "L2", "ZL"}; int[] ids = new int[3]; long[] joys = new long[3];
