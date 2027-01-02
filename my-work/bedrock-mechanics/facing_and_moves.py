@@ -42,5 +42,29 @@ for k_,m_ in FIGHT.items():
             rush=k_.startswith('rush')
             if lk and not air and not rush: continue # on foot the turn of the lock is an animation of its own
             n_=k_+('_fly' if air else '')+('_lock' if lk else ''); POSE[n_]=fight_(m_,air,lk,rush); LENGTH[n_]=20.0 if k_.startswith('guard') or not m_['len'] else m_['len']/20
+# the stance: in the air it only lifts the fists of the flight, and stepping back or aside keeps its legs
+for k_ in('fly_lock','back','side'):
+    q_=dict(POSE[k_]); s_=POSE['stance_fly_lock' if k_=='fly_lock' else 'stance']
+    for b_ in('rightArm','leftArm','body','head'): q_[b_]=s_[b_]
+    n_='stance_fly_lock' if k_=='fly_lock' else 'stance_'+k_; POSE[n_]=q_; LENGTH[n_]=20.0
+# opponents fight with the same moves (Fighter.strike, FighterRenderer.fight): whoever has arms and legs like a human's. The whole figure turns half the twist, the arms the rest
+from arms import human
+FOES={}; FOES_SEEN={}; TW=.5; FOE_MOVES=('punch1','punch2','kick1','punch4','kick2','hurt','hurt2','hurt3','flung','stance')
+def foe_(h,m):
+    K=m['keys']+([[m['len'],[0,0,0],[0,0,0],0,[0,0,0],[0,0,0],0,0]] if m['len'] else []); q={'whole':{'rotation':keyed_(K and {'keys':K},lambda k:[r4(k[7]),r4(k[3]*TW),0])}}
+    for i,s in h['arms']: q['p%d'%i]={'rotation':keyed_({'keys':K},lambda k,a=(2 if s>0 else 1):[r4(k[a][0]),r4(k[a][1]+k[3]*(1-TW)),r4(k[a][2])])}
+    for i,s in h['legs']: q['p%d'%i]={'rotation':keyed_({'keys':K},lambda k,a=(5 if s>0 else 4),o=(180 if s>0 else 0):['%s*(1.0-%s)+40*math.cos(%s+%d)*%s'%(r4(k[a][0]),MV,STEP,o,MV),r4(k[a][1]),r4(k[a][2])])}
+    for i in h['head']: q['p%d'%i]={'rotation':keyed_({'keys':K},lambda k:['%s+%s'%(HX,r4(k[6])),'%s-(%s)'%(HY,r4(k[3]*TW)),0])}
+    return q
+FOE_ANIM={}
+for n_,m_ in models.items():
+    h_=human(n_,m_['parts'])
+    if not h_: continue
+    a_=json.dumps(h_)
+    if a_ not in FOES_SEEN:
+        z_=FOES_SEEN[a_]=len(FOES_SEEN)
+        for k_ in FOE_MOVES: FOE_ANIM['animation.dbc.foe_%s_%d'%(k_,z_)]={'animation_length':FIGHT[k_]['len']/20 or 20.0,'override_previous_animation':True,'bones':foe_(h_,FIGHT[k_])}
+    FOES[ids[n_]]=FOES_SEEN[a_]
+w(RP+'/animations/dbc_foes.json',{'format_version':'1.8.0','animations':FOE_ANIM})
 FOOT="(query.property('dbc:face') > 0 && query.property('dbc:face') < 361)" # 20 s long like the held poses (a looping one ended as soon as any other animation did), until the script puts the empty one in its place. It must override: the game plays an animation started by a script twice over on one's own figure, and added up the turn was double
 w(RP+'/animations/dbc_lock.json',{'format_version':'1.8.0','animations':{'animation.dbc.lock':{'animation_length':20.0,'override_previous_animation':True,'bones':{'root':{'rotation':['%s ? 14*math.min(%s,0.0)*math.min(1.0,query.ground_speed) : 0.0'%(FOOT,WAY),TURNS.replace("query.property('dbc:face') > 0 ?",FOOT+' ?'),0]},'head':{'rotation':['%s ? %s : %s'%(FOOT,NOD,HX),'%s ? 0.0 : %s'%(FOOT,HY),0]}}}}})

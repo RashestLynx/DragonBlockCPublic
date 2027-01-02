@@ -14,14 +14,20 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 
-/** The fighting moves (my wish): five punches in a row, two rushes and the block. The keys are written down once for both versions, in the Bedrock version's moves.py. */
+/** The fighting moves (my wish): rows of punches and kicks, the stance, rushes, the block and the ways to be hit. The keys are written down once for both versions, in the Bedrock version's moves.py. */
 public final class Moves {
 	private Moves() {}
 	/** What one frame shows: 0-2 right arm, 3-5 left arm, 6 twist of the chest, 7-9 right leg, 10-12 left leg, 13 head, 14 lean, 15 how much of it (0 to 1). */
 	public static final RenderStateDataKey<float[]> MOVE = RenderStateDataKey.create(() -> "dbcport move");
 	private record Move(float to, float len, float[][] keys) {}
 	private static final Move[] ALL = load();
-	private static final class Seen { int move, pose; float since = -99, up = -99; }
+	private static final class Seen { int move, pose; float since = -99, up = -99, fists, last = -99;
+		/** The fists go up and down in a few ticks; the body breathes meanwhile. */
+		float[] stance(float t, boolean on) {
+			float d = Math.clamp(t - last, 0F, 5F); last = t; fists = Math.clamp(fists + (on ? d / 4F : -d / 6F), 0F, 1F); if (fists <= 0) return null; float[] v = at(ALL[Melee.STANCE], 99F); float b = Mth.sin(t * 0.22F), q = Mth.sin(t * 0.22F + 1F);
+			v[0] += 3F * b; v[3] += 3F * q; v[6] += 1.5F * b; v[7] += 1.2F * b; v[10] -= 1.2F * b; v[15] = fists * fists * (3 - 2 * fists); return v;
+		}
+	}
 	private static final Map<UUID, Seen> SEEN = new HashMap<>();
 	private static Move[] load() {
 		try (var in = new InputStreamReader(Moves.class.getResourceAsStream("/assets/dbcport/moves.json"), StandardCharsets.UTF_8)) {
@@ -32,12 +38,26 @@ public final class Moves {
 	}
 	/** The move of this player at this moment, or null. */
 	public static float[] now(Player p, float pt) {
-		if (SEEN.size() > 64) SEEN.clear(); Seen s = SEEN.computeIfAbsent(p.getUUID(), k -> { Seen n = new Seen(); n.move = Melee.move(p); return n; }); float t = p.tickCount + pt; int m = Melee.move(p), pose = DbcPort.pose(p);
-		if (s.since > t || s.up > t) s.since = s.up = -99; // a new life starts to count again
+		Seen s = seen(p.getUUID(), Melee.move(p)); float t = p.tickCount + pt; int m = Melee.move(p), pose = DbcPort.pose(p);
+		if (s.since > t + 2 || s.up > t + 2) s.since = s.up = -99; // a new life starts to count again; a picture may well be a part of a tick behind the last one
 		if (m != s.move) { s.move = m; s.since = t; } if (pose != s.pose) { if (pose == DbcPort.POSE_GUARD) s.up = t; s.pose = pose; }
-		if (DbcPort.busy(pose)) return null; int k = m & 15; float age = t - s.since; if (k == Melee.MEDITATE) return at(ALL[k], age); if (k > 0 && k < ALL.length && age < (k == Melee.GUARD_HIT && pose == DbcPort.POSE_GUARD ? ALL[k].to : ALL[k].len)) return at(ALL[k], age);
-		return pose == DbcPort.POSE_GUARD ? at(ALL[Melee.GUARD], t - s.up) : null;
+		if (DbcPort.busy(pose)) { s.fists = 0; return null; } int k = m & 31; float age = Math.max(0, t - s.since); if (k == Melee.MEDITATE) return at(ALL[k], age);
+		float[] stance = s.stance(t, pose == DbcPort.POSE_NONE && p.getMainHandItem().isEmpty() && !p.isPassenger() && !p.isSwimming() && !p.isFallFlying() && dbcport.Flight.mode(p) != dbcport.Flight.DASH && DbcPort.get(p).created() && (p == net.minecraft.client.Minecraft.getInstance().player && LockOn.holds() || Melee.ready(p) || age < 60 && blow(k)));
+		if (k > 0 && k < ALL.length && age < (k == Melee.GUARD_HIT && pose == DbcPort.POSE_GUARD ? ALL[k].to : ALL[k].len)) return over(stance, at(ALL[k], age));
+		return pose == DbcPort.POSE_GUARD ? at(ALL[Melee.GUARD], Math.max(0, t - s.up)) : stance;
 	}
+	/** The same for an opponent. */
+	static float[] now(dbcport.Fighter e, float pt) {
+		Seen s = seen(e.getUUID(), e.move()); float t = e.tickCount + pt; int m = e.move(), k = m & 31; if (s.since > t + 2) s.since = -99; if (m != s.move) { s.move = m; s.since = t; } float age = Math.max(0, t - s.since); Player me = net.minecraft.client.Minecraft.getInstance().player;
+		float[] stance = s.stance(t, e.mode() == dbcport.Fighter.ENEMY && e.isAlive() && me != null && e.distanceToSqr(me) < 12 * 12); return k > 0 && k < ALL.length && age < ALL[k].len ? over(stance, at(ALL[k], age)) : stance;
+	}
+	private static Seen seen(UUID id, int move) { if (SEEN.size() > 256) SEEN.clear(); return SEEN.computeIfAbsent(id, k -> { Seen n = new Seen(); n.move = move; return n; }); }
+	private static boolean blow(int k) { return k > 0 && k <= Melee.RUSH + 1 || k >= Melee.KICK && k <= Melee.SMASH; }
+	/** How long ago the move of this one began, and which it is: {move, age}, or null when it is over. */
+	static float[] running(net.minecraft.world.entity.LivingEntity e, float pt) { Seen s = SEEN.get(e.getUUID()); if (s == null) return null; int k = s.move & 31; float age = e.tickCount + pt - s.since; return k > 0 && k < ALL.length && age >= 0 && age < ALL[k].len + 4 ? new float[] {k, age} : null; }
+	static float[] pose(int move, float age) { return at(ALL[move], Math.max(0, age)); }
+	/** A move that fades goes over into the stance instead of the hanging arms. */
+	private static float[] over(float[] stance, float[] move) { if (stance == null) return move; float w = move[15], out[] = new float[16]; for (int i = 0; i < 15; i++) out[i] = Mth.lerp(w, stance[i], move[i]); out[15] = Math.max(w, stance[15]); return out; }
 	private static float[] at(Move m, float age) {
 		float[] out = new float[16]; float[][] k = m.keys; int i = 0; while (i < k.length - 1 && k[i + 1][0] <= age) i++; float[] a = k[i], b = k[Math.min(i + 1, k.length - 1)]; float f = b[0] > a[0] ? Math.clamp((age - a[0]) / (b[0] - a[0]), 0F, 1F) : 0;
 		for (int n = 0; n < 15; n++) out[n] = Mth.lerp(f, a[n + 1], b[n + 1]); out[15] = m.len == 0 || age <= m.to ? 1 : Math.max(0, 1 - (age - m.to) / (m.len - m.to)); return out;

@@ -83,7 +83,7 @@ for n in('training_grips','clean_sheets','dried_sardine','garden_shears'): put(A
 put(P+'tools/training_text.json','training-items'); put(A+'models/item/training_drone.json','training-items')
 # ---- code: what the original does not have ----
 J=dict((os.path.basename(f)[:-5],f) for f in glob.glob(P+'src/**/*.java',recursive=True))
-for d,l in {'ki-clash':'Clash ClashCamera CameraMixin ClashTest','map-and-worlds':'WorldMap WorldMaker SeedSearch WorldTypeMixin','controller':'Pad PadOptions PadScreen PadGame KeyMappingAccessor MouseHandlerAccessor MouseHandlerMixin KeyboardInputMixin PadTest','fusion-and-training':'Fusion Training PlayerNameMixin','gun':'GunArmMixin','cheats':'Cheats CheatScreen','pages':'CharacterScreen FreeScreen GravityScreen GroupScreen LookScreen FormScreen AttackScreen SkillScreen StoryScreen WishScreen','craters':'Crater','fighting':'Melee Moves RushHook','lock-on':'LockOn','town':'Town','player':'LocalPlayerMixin HandMixin PlayerModelMixin AbstractClientPlayerMixin ServerGamePacketListenerMixin','filming':'Film FilmCamera FilmCameraMixin FilmClockMixin FilmSkinMixin DragonBallsAccess FusionAccess StoryAccess'}.items():
+for d,l in {'ki-clash':'Clash ClashCamera CameraMixin ClashTest','map-and-worlds':'WorldMap WorldMaker SeedSearch WorldTypeMixin','controller':'Pad PadOptions PadScreen PadGame KeyMappingAccessor MouseHandlerAccessor MouseHandlerMixin KeyboardInputMixin PadTest','fusion-and-training':'Fusion Training PlayerNameMixin','gun':'GunArmMixin','cheats':'Cheats CheatScreen','pages':'CharacterScreen FreeScreen GravityScreen GroupScreen LookScreen FormScreen AttackScreen SkillScreen StoryScreen WishScreen','craters':'Crater','fighting':'Melee Moves RushHook Impact ImpactPayload','lock-on':'LockOn','town':'Town','player':'LocalPlayerMixin HandMixin PlayerModelMixin AbstractClientPlayerMixin ServerGamePacketListenerMixin','filming':'Film FilmCamera FilmCameraMixin FilmClockMixin FilmSkinMixin DragonBallsAccess FusionAccess StoryAccess'}.items():
     for n in l.split(): put(J[n],'code-java/'+d)
 # ---- our own mechanics of the Bedrock version, cut out of the big script by their first and last lines ----
 put(A+'moves.json','code-java/fighting')
@@ -95,7 +95,7 @@ def cut(src,out,head,*spans):
     os.makedirs(O+'/bedrock-mechanics',exist_ok=True); open(O+'/bedrock-mechanics/'+out,'w',encoding='utf8',newline='\n').write('\n'.join(o))
 JS='dbc-bedrock/src/main.js'; NOTE=' Cut out of a bigger script: the helpers it calls are not here, so it does not run alone.\n'
 cut(JS,'cheats.js','// Cheats: max everything, any level, any number of Training Points, every form, skill and attack, and undo.'+NOTE,('// ---- Cheats (the user','const lookMenu'))
-cut(JS,'fighting.js','// Five punches in a row, the rush, vanishing by a guard at the last moment, and showing the moves.'+NOTE,('/** Not in the original (Java: Melee.java','function melee('),('/** Locked on, a pose is played','function pose('),('/** One of the fighting moves','/** Dash (Skills.tick)'))
+cut(JS,'fighting.js','// Two rows of punches and kicks, the chase after a thrown opponent, the rush, vanishing by a guard at the last moment, and showing the moves.'+NOTE,('/** Not in the original (Java: Melee.java','function melee('),('/** Locked on, a pose is played','function pose('),('/** One of the fighting moves','/** Dash (Skills.tick)'))
 cut(JS,'ki-clash.js','// Two strong attacks that meet push each other.'+NOTE,('// ---- Ki clashes','// ---- Forms ----'))
 cut(JS,'lock-on.js','// Lock on: camera, marker, and the fighter who always faces the opponent.'+NOTE,('// ---- Lock on (the user','// ---- Fighting with empty hands'))
 cut(JS,'controller.js','// LT and the buttons, as far as an add-on can learn of them.'+NOTE,('/** LT held, laid out after','const KEYS ='),('const KEYS =','/** Which attack lies on which button'),('/** Every tick: the unseen item goes','/** What Java has on LT'))
@@ -108,7 +108,7 @@ put(P+'tools/padart.py','controller-prompts')
 for f in sorted(glob.glob(A+'textures/gui/pad/*.png')): put(f,'controller-prompts/pictures')
 # work notes that mean nothing to a reader
 for f in glob.glob(O+'/bedrock-mechanics/*')+[q for d in('fighting','lock-on','town','craters') for q in glob.glob(O+'/code-java/'+d+'/*.java')]:
-    t=open(f,encoding='utf8',newline='').read(); t=re.sub(r"(?:the )?user's (?:request|wish)",'my wish',t).replace(', asked for by the user:',':'); open(f,'w',encoding='utf8',newline='').write(t)
+    t=open(f,encoding='utf8',newline='').read(); t=re.sub(r"(?:[Tt]he )?user's (?:request|wish)",'my wish',t).replace(', asked for by the user:',':'); open(f,'w',encoding='utf8',newline='').write(t)
 # ---- tools ----
 for n in('ToBedrock.java','bedrock_table.py','bedrock_check.py','bedrock_world.py','bedrock_finish.py','bds.py','ldb.py','world_server.py','gt.sh','snap.sh','preview_building.py','extract_extra.py'): put(P+'tools/'+n,'tools/bedrock-world' if n[-3:]!='.sh' and n not in('preview_building.py','extract_extra.py') else 'tools/port')
 for n in('build.py','looks.py'): put('guides/frozen/'+n,'tools/bedrock-add-on') # since 30 December the working copies hold movements of the original (tail, aura): the older public ones stay

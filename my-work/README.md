@@ -66,7 +66,7 @@ The ready Bedrock world is about 26 GB, which is too big for GitHub. [tools/bedr
 
 These are my own ideas, not parts of the original mod:
 
-- **Fighting moves:** five punches in a row, the last one throws the opponent; two rushes; a block; and vanishing behind the attacker if the guard goes up at the last moment. All movements are written down once, in [moves.py](bedrock-mechanics/moves.py), for Java and Bedrock.
+- **Fighting moves:** two rows of five blows, one with kicks; every punch is drawn back before it swings; the last blow throws the opponent, who can be chased twice; opponents strike and react with the same moves; a flash, a short stop and a small shake at a hit; two rushes; a block; and vanishing behind the attacker if the guard goes up at the last moment. All movements are written down once, in [moves.py](bedrock-mechanics/moves.py), for Java and Bedrock.
 - **Lock-on:** the view stays on one opponent, and the whole fighter faces it, also while walking or flying backwards.
 - **Ki clash:** two strong beams that meet push each other. Whoever presses faster wins.
 - **Hair in the wind:** [wind.py](bedrock-mechanics/wind.py) works out how every lock of a haircut bends.

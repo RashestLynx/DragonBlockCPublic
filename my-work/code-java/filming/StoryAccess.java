@@ -5,6 +5,11 @@ import net.minecraft.server.level.ServerPlayer;
 
 /** Test-only door to package-private code. */
 public final class StoryAccess {
+	/** No super attacks for now: a test of the fists needs quiet. */
+	public static void calm(Fighter f) { f.superClock = 0; }
+	/** Chases at once. @return the Stamina it took, before any of it can come back */
+	public static int chase(net.minecraft.server.level.ServerPlayer p) { int was = DbcPort.get(p).stamina; Melee.chase(p); return was - DbcPort.get(p).stamina; }
+	public static boolean busy(Fighter f) { return f.charging(); }
 	public static void count(ServerPlayer p, int n) { Story.count(p, 0, n); }
 	/** One due moment of the wild spawner. */
 	public static void wild(ServerPlayer p, int every) { p.tickCount += every - Math.floorMod(p.tickCount + p.getId(), every); Wild.around(p); }
